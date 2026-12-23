@@ -1,0 +1,25 @@
+{
+  "name": "Lomba Balap Karung 17-an: Ultimate Campaign",
+  "short_name": "Balap Karung",
+  "description": "Game Lomba Balap Karung 17 Agustus dengan 10 Chapter, 70 Level, 14 Karakter, Skin Karung, Bos Hantu & Superhero, dan Musik Kustom.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0f172a",
+  "theme_color": "#dc2626",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#dc2626">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Lomba Balap Karung 17-an: Ultimate Campaign</title>
+<script>
+let pendingSwWorker = null;
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      if (reg.waiting) {
+        pendingSwWorker = reg.waiting;
+        window.showUpdateToast && window.showUpdateToast();
+      }
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            pendingSwWorker = nw;
+            window.showUpdateToast && window.showUpdateToast();
+          }
+        });
+      });
+    }).catch(() => {});
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) { refreshing = true; location.reload(); }
+    });
+  });
+}
+</script>
+<style>
+  :root {
+    --red: #dc2626;
+    --red-dark: #991b1b;
+    --gold: #facc15;
+    --bg: #0f172a;
+    --panel: rgba(15, 23, 42, 0.92);
+    --card: rgba(30, 41, 59, 0.92);
+    --border: rgba(148, 163, 184, 0.25);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --green: #22c55e;
+    --orange: #f97316;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; touch-action: manipulation; }
+  .hidden { display: none !important; pointer-events: none !important; }
+
+  /* Canvas Layer (z: 1) */
+  #gameCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 1; background: #0f172a; }
+
+  /* HUD Layer (z: 10) */
+  #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 10px 14px; }
+  .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .hud-box { background: rgba(15, 23, 42, 0.82); border: 1px solid var(--border); border-radius: 14px; padding: 6px 12px; backdrop-filter: blur(6px); display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+  .pos-badge { width: 40px; height: 40px; border-radius: 50%; background: var(--red); border: 2px solid var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; line-height: 1; }
+  .pos-badge small { font-size: 9px; opacity: 0.85; }
+  .pos-badge span { font-size: 16px; }
+  .bar-wrap { width: 130px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+  .bar-track { width: 100%; height: 9px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #84cc16); transition: width 0.08s linear; }
+  .progress-box { flex: 1; max-width: 440px; flex-direction: column; align-items: stretch; gap: 5px; }
+  .prog-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+  .prog-track { position: relative; height: 12px; background: rgba(255,255,255,0.12); border-radius: 99px; border: 1px solid rgba(255,255,255,0.2); }
+  .prog-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; font-size: 9px; display: flex; align-items: center; justify-content: center; }
+  .prog-dot.player { background: var(--red); width: 18px; height: 18px; z-index: 3; }
+  .prog-dot.boss { background: #a855f7; width: 17px; height: 17px; z-index: 2; }
+  .hud-btn { background: rgba(30,41,59,0.9); border: 1px solid var(--border); color: #fff; border-radius: 10px; width: 38px; height: 38px; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+  .hud-btn:active { transform: scale(0.93); }
+
+  /* Tutorial Banner during Level 0 */
+  #tutBanner { align-self: center; background: rgba(220, 38, 38, 0.94); border: 2px solid var(--gold); border-radius: 14px; padding: 8px 18px; max-width: 560px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.45); pointer-events: none; }
+  #tutBanner h4 { font-size: 13px; color: var(--gold); margin-bottom: 2px; }
+  #tutBanner p { font-size: 13px; font-weight: 600; }
+
+  /* Boss Banner */
+  #bossBanner { align-self: center; background: linear-gradient(90deg, #7f1d1d, #dc2626, #7f1d1d); border: 2px solid var(--gold); border-radius: 14px; padding: 8px 24px; font-weight: 900; letter-spacing: 1px; font-size: 16px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.6); animation: pulse 0.8s infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+  /* Controls Bottom */
+  .hud-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .lane-controls { display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+  .ctrl-btn { width: 76px; height: 60px; border-radius: 16px; background: rgba(15, 23, 42, 0.84); border: 2px solid rgba(255,255,255,0.28); color: #fff; font-weight: 800; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+  .ctrl-btn:active { background: rgba(220, 38, 38, 0.8); transform: scale(0.95); }
+  .hotbar { display: flex; gap: 8px; background: rgba(15, 23, 42, 0.84); border: 1px solid var(--border); padding: 8px 10px; border-radius: 18px; pointer-events: auto; }
+  .pu-slot { position: relative; width: 52px; height: 52px; border-radius: 12px; background: rgba(30,41,59,0.95); border: 2px solid rgba(148,163,184,0.35); color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .pu-slot.has-stock { border-color: var(--gold); }
+  .pu-slot.empty { opacity: 0.4; }
+  .pu-slot:active { transform: scale(0.92); }
+  .pu-key { position: absolute; top: 2px; left: 5px; font-size: 9px; font-weight: 800; color: var(--muted); }
+  .pu-qty { position: absolute; bottom: -4px; right: -4px; background: var(--gold); color: #000; font-size: 10px; font-weight: 900; min-width: 18px; height: 18px; border-radius: 99px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+  .jump-btn { width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ef4444, #b91c1c); border: 4px solid #fff; color: #fff; font-weight: 900; font-size: 15px; box-shadow: 0 8px 24px rgba(220,38,38,0.55); cursor: pointer; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .jump-btn:active { transform: scale(0.92); }
+
+  /* Menu Layer (z: 20) */
+  #menuScreen { position: fixed; inset: 0; z-index: 20; background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #450a0a 100%); display: flex; flex-direction: column; }
+  .menu-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: rgba(15,23,42,0.88); border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(180deg, #dc2626 50%, #fff 50%); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .brand h1 { font-size: 16px; font-weight: 900; line-height: 1.1; }
+  .brand small { font-size: 11px; color: var(--gold); font-weight: 700; }
+  .stats-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { background: rgba(30,41,59,0.95); border: 1px solid var(--border); border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .pill.gold { border-color: rgba(250,204,21,0.5); color: var(--gold); }
+  .user-pill { display: flex; align-items: center; gap: 8px; background: rgba(30,41,59,0.95); border: 1px solid var(--border); border-radius: 99px; padding: 4px 10px 4px 5px; font-size: 12px; }
+  .user-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--red); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; overflow: hidden; }
+  .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .icon-btn { background: rgba(51,65,85,0.9); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer; font-weight: 700; }
+  .icon-btn:hover { background: rgba(71,85,105,0.95); }
+  .icon-btn.danger { background: rgba(153,27,27,0.85); }
+
+  .tabs { display: flex; gap: 8px; padding: 10px 16px 0; }
+  .tab-btn { flex: 1; max-width: 210px; padding: 9px 14px; border-radius: 12px 12px 0 0; border: 1px solid var(--border); border-bottom: none; background: rgba(30,41,59,0.6); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; }
+  .tab-btn.active { background: rgba(30,41,59,0.98); color: #fff; border-color: var(--gold); }
+
+  .menu-body { flex: 1; overflow-y: auto; padding: 14px 16px 24px; background: rgba(15,23,42,0.55); border-top: 1px solid var(--border); }
+  .chapter-bar { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+  .ch-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; }
+  .ch-btn.active { background: var(--red); color: #fff; border-color: var(--gold); }
+
+  .tut-card { background: linear-gradient(90deg, rgba(220,38,38,0.28), rgba(250,204,21,0.18)); border: 2px solid var(--gold); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .card.boss { border-color: #a855f7; background: linear-gradient(160deg, rgba(59,7,100,0.65), rgba(30,41,59,0.95)); }
+  .card.locked { opacity: 0.58; }
+  .card.selected { border: 2px solid var(--gold); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .badge { font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 99px; }
+  .badge.green { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid #22c55e; }
+  .badge.yellow { background: rgba(250,204,21,0.2); color: #facc15; border: 1px solid #facc15; }
+  .badge.red { background: rgba(239,68,68,0.22); color: #f87171; border: 1px solid #ef4444; }
+  .badge.boss { background: #a855f7; color: #fff; }
+
+  .btn { padding: 9px 14px; border-radius: 10px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.1s; }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+  .btn-gold { background: linear-gradient(135deg, #facc15, #eab308); color: #0f172a; }
+  .btn-green { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; }
+  .btn-secondary { background: rgba(51,65,85,0.95); color: #fff; border: 1px solid var(--border); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .stat-line { display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 8px; }
+  .mini-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
+  .mini-fill { height: 100%; background: var(--gold); }
+
+  /* Modals (Result: 30, Login: 35, Auth/Username/Tutorial: 45, Firebase Config: 55, Portrait: 60) */
+  .overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #resultModal { z-index: 30; }
+  #loginScreen { z-index: 35; background: radial-gradient(circle at top, #7f1d1d 0%, #0f172a 70%); }
+  #transferModal, #tutPromptModal, #helpModal { z-index: 45; }
+  #firebaseConfigModal { z-index: 55; }
+  #portraitWarning { z-index: 60; background: #0f172a; flex-direction: column; text-align: center; gap: 14px; }
+
+  .modal-card { background: #1e293b; border: 1px solid var(--border); border-radius: 18px; padding: 20px; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+  .modal-card h2 { font-size: 20px; margin-bottom: 6px; }
+  .modal-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .google-btn { width: 100%; background: #fff; color: #1f2937; border: none; border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+  .google-btn:active { transform: scale(0.98); }
+  .input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 14px; margin-top: 8px; }
+  textarea.input { min-height: 120px; font-family: monospace; font-size: 12px; }
+  .status-msg { margin-top: 10px; font-size: 12px; padding: 8px 10px; border-radius: 8px; background: rgba(15,23,42,0.7); border: 1px solid var(--border); }
+  .auth-tabs { display: flex; gap: 6px; margin-bottom: 12px; background: rgba(15,23,42,0.75); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+  .auth-tab { flex: 1; padding: 8px 6px; border: none; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 800; font-size: 12px; cursor: pointer; }
+  .auth-tab.active { background: var(--red); color: #fff; }
+  .field-label { display: block; text-align: left; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 8px; }
+  .code-box { width: 100%; min-height: 92px; padding: 10px; border-radius: 10px; border: 1px solid var(--gold); background: #0f172a; color: #facc15; font-family: monospace; font-size: 11px; word-break: break-all; margin-top: 8px; }
+  #updateToast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 65; background: linear-gradient(90deg, #1e293b, #7f1d1d); border: 2px solid var(--gold); border-radius: 14px; padding: 10px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.65); }
+  .quest-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin: 4px 0; }
+  .quest-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #facc15); }
+  #bossTaunt { align-self: center; background: rgba(15,23,42,0.92); border: 2px solid #ef4444; border-radius: 14px; padding: 8px 18px; font-weight: 900; font-size: 14px; color: #fca5a5; text-shadow: 0 2px 6px rgba(0,0,0,0.8); max-width: 90vw; text-align: center; pointer-events: none; margin-top: 6px; animation: pulse 0.5s infinite alternate; }
+  .equip-pill { font-size: 11px; font-weight: 800; color: var(--gold); background: rgba(250,204,21,0.14); border: 1px solid var(--gold); border-radius: 99px; padding: 4px 10px; }
+  .music-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; background: rgba(30,41,59,0.75); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .config-corner { position: fixed; top: 14px; right: 14px; z-index: 36; }
+
+  @media (orientation: landscape) {
+    #portraitWarning { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- HUD (z: 10) -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="hud-box">
+      <div class="pos-badge"><small>POS</small><span id="hudPos">1</span></div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>⚡ Stamina</span><span id="hudCombo" style="color:var(--gold)">x1</span></div>
+        <div class="bar-track"><div class="bar-fill" id="hudStamina"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-box progress-box">
+      <div class="prog-head">
+        <span id="hudLevelName">Ch.1 - Lv.1</span>
+        <span id="hudDist">0m / 500m</span>
+      </div>
+      <div class="prog-track" id="progTrack">
+        <div class="prog-dot player" id="progPlayer" style="left:0%">★</div>
+      </div>
+    </div>
+
+    <div class="hud-box" style="gap:8px;">
+      <div style="text-align:right; line-height:1.1;">
+        <div style="font-size:10px; color:var(--muted);">WAKTU</div>
+        <div id="hudTime" style="font-size:14px; font-weight:900; color:var(--gold);">00.00</div>
+      </div>
+      <button class="hud-btn" id="btnBgmHud" title="Musik">🎵</button>
+      <button class="hud-btn" id="btnMute" title="Suara">🔊</button>
+      <button class="hud-btn" id="btnQuitRace" title="Kembali ke Menu">🏠</button>
+    </div>
+  </div>
+
+  <div id="tutBanner" class="hidden">
+    <h4 id="tutStepTitle">LANGKAH 1/4: LOMPAT!</h4>
+    <p id="tutStepDesc">Tekan tombol LOMPAT! (atau SPASI) untuk melaju ke depan.</p>
+  </div>
+  <div id="bossBanner" class="hidden">🔥 BOSS BATTLE! 🔥</div>
+  <div id="bossTaunt" class="hidden"></div>
+
+  <div class="hud-bottom">
+    <div class="lane-controls">
+      <button class="ctrl-btn" id="btnUp"><span>▲</span><span>ATAS</span></button>
+      <button class="ctrl-btn" id="btnDown"><span>▼</span><span>BAWAH</span></button>
+    </div>
+
+    <div class="hotbar" id="hotbar"></div>
+
+    <button class="jump-btn" id="btnJump">
+      <span style="font-size:24px;">🦘</span>
+      <span>LOMPAT!</span>
+    </button>
+  </div>
+</div>
+
+<!-- MAIN MENU (z: 20) -->
+<div id="menuScreen" class="hidden">
+  <div class="menu-header">
+    <div class="brand">
+      <div class="brand-badge">🇮🇩</div>
+      <div>
+        <h1>BALAP KARUNG 17-AN</h1>
+        <small>Ultimate Campaign Edition</small>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="pill gold">🪙 <span id="uiCoins">0</span></div>
+      <div class="pill">⭐ Lv.<span id="uiPlayerLv">1</span> (<span id="uiXp">0</span> XP)</div>
+      <div class="pill" style="border-color:#38bdf8; color:#38bdf8;">⚡ CP: <span id="uiCP">100</span></div>
+      <div class="user-pill">
+        <div class="user-avatar" id="uiAvatar">P</div>
+        <div>
+          <div style="font-weight:800; line-height:1.1;" id="uiUsername">Pemain</div>
+          <div style="font-size:10px; color:var(--muted);" id="uiSyncStatus">💾 Lokal</div>
+        </div>
+        <button class="icon-btn" id="btnTransferHp" title="Pindah HP / Backup Akun">📲 Pindah HP</button>
+        <button class="icon-btn" id="btnManualSave" title="Simpan Sekarang">💾</button>
+        <button class="icon-btn" id="btnBgmMenu" title="Musik Latar">🎵</button>
+        <button class="icon-btn" id="btnOpenHelp" title="Cara Main">❓</button>
+        <button class="icon-btn danger" id="btnLogout" title="Keluar Akun">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="levels">🗺️ Peta (10 Ch)</button>
+    <button class="tab-btn" data-tab="chars">🏃 Karakter (14)</button>
+    <button class="tab-btn" data-tab="skins">🎒 Skin Karung</button>
+    <button class="tab-btn" data-tab="shop">⚡ Power-Up (10)</button>
+    <button class="tab-btn" data-tab="quests">🎯 Misi & Musik</button>
+  </div>
+
+  <div class="menu-body">
+    <div id="tab-levels">
+      <div class="tut-card">
+        <div>
+          <div style="font-weight:900; font-size:15px; color:var(--gold);">🎓 LEVEL 0: TUTORIAL AWAL (LAPANGAN LATIHAN 250m)</div>
+          <div style="font-size:12px; color:#e2e8f0; margin-top:2px;" id="tutCardDesc">Wajib diselesaikan terlebih dahulu untuk membuka Chapter 1 & 2! Hadiah: +200 Koin & +60 XP.</div>
+        </div>
+        <button class="btn btn-gold" id="btnPlayTutorial">▶ Mainkan Tutorial</button>
+      </div>
+
+      <div class="chapter-bar">
+        <button class="ch-btn active" data-ch="1">Ch.1: Desa</button>
+        <button class="ch-btn" data-ch="2">Ch.2: Stadion</button>
+        <button class="ch-btn" data-ch="3">Ch.3: Malam Pesta</button>
+        <button class="ch-btn" data-ch="4">Ch.4: Arena Dunia</button>
+        <button class="ch-btn" data-ch="5">Ch.5: Lembah Pocong 👻</button>
+        <button class="ch-btn" data-ch="6">Ch.6: Kota Hantu 👻</button>
+        <button class="ch-btn" data-ch="7">Ch.7: Markas Hero 🦸</button>
+        <button class="ch-btn" data-ch="8">Ch.8: Gunung Api 🌋</button>
+        <button class="ch-btn" data-ch="9">Ch.9: Negeri Awan ☁️</button>
+        <button class="ch-btn" data-ch="10">Ch.10: Multiverse 🌌</button>
+      </div>
+      <div class="grid" id="levelGrid"></div>
+    </div>
+
+    <div id="tab-chars" class="hidden">
+      <div class="grid" id="charGrid"></div>
+    </div>
+
+    <div id="tab-skins" class="hidden">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Setiap <b>Skin Karung</b> memberikan tambahan atribut permanen (+Kecepatan, +Lompatan, +Stamina, +CP) saat dipakai!</div>
+      <div class="grid" id="skinGrid"></div>
+    </div>
+
+    <div id="tab-shop" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-size:12px; color:var(--muted);">Pilih maksimal <b>3 Power-Up</b> untuk dibawa ke dalam balapan (Hotbar).</div>
+        <div class="equip-pill" id="equipCountPill">Slot Terpasang: 0/3</div>
+      </div>
+      <div class="grid" id="shopGrid"></div>
+    </div>
+
+    <div id="tab-quests" class="hidden">
+      <div class="music-row">
+        <div style="flex:1; min-width:180px;">
+          <div style="font-weight:900; font-size:14px; color:var(--gold);">🎵 Pengaturan Musik & Lagu Sendiri</div>
+          <div style="font-size:11px; color:var(--muted);" id="musicStatusTxt">Aktif: Otomatis (Lagu Bawaan Bebas Copyright)</div>
+        </div>
+        <select id="bgmSelect" class="input" style="width:auto; margin-top:0; padding:7px 10px; font-size:12px;">
+          <option value="auto">Otomatis (Sesuai Arena)</option>
+          <option value="menu">1. Ceria 17-an</option>
+          <option value="race">2. Balap Enerjik</option>
+          <option value="disco">3. Dangdut Chiptune</option>
+          <option value="hero">4. Heroik Merdeka</option>
+          <option value="boss">5. Tegang Bos</option>
+          <option value="custom">🎵 Lagu Sendiri (File HP)</option>
+        </select>
+        <label class="btn btn-primary" style="padding:7px 12px; font-size:12px; cursor:pointer;">
+          📁 Pilih MP3/WAV
+          <input type="file" id="customAudioInput" accept="audio/*" style="display:none;">
+        </label>
+      </div>
+
+      <div class="tut-card" style="border-color:#22c55e;">
+        <div>
+          <div style="font-weight:900; font-size:15px; color:#4ade80;">🎁 HADIAH LOGIN HARIAN</div>
+          <div style="font-size:12px; color:#e2e8f0; margin-top:2px;" id="dailyLoginDesc">Klaim hadiah koin & XP gratis setiap hari!</div>
+        </div>
+        <button class="btn btn-green" id="btnClaimDaily">🎁 Klaim +120 Koin</button>
+      </div>
+      <div class="grid" id="questGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT MODAL (z: 30) -->
+<div id="resultModal" class="overlay hidden">
+  <div class="modal-card" style="text-align:center;">
+    <div id="resEmoji" style="font-size:48px; margin-bottom:6px;">🏆</div>
+    <h2 id="resTitle">MENANG!</h2>
+    <p id="resSubtitle" style="margin-bottom:12px;">Posisi #1 • Waktu 25.40 dtk</p>
+    <div style="display:flex; justify-content:center; gap:12px; margin-bottom:12px;">
+      <div class="pill gold">+<span id="resCoins">0</span> Koin</div>
+      <div class="pill">+<span id="resXp">0</span> XP</div>
+    </div>
+    <div id="resTip" class="status-msg" style="margin-bottom:14px; text-align:left;"></div>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="btnRetry">🔄 Ulangi</button>
+      <button class="btn btn-gold hidden" id="btnGoUpgrade">⚡ Upgrade Karakter</button>
+      <button class="btn btn-green" id="btnBackMenu">🗺️ Peta Level</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN (z: 35) -->
+<div id="loginScreen" class="overlay">
+  <button class="icon-btn config-corner" id="btnOpenFbConfig">☁️ Cloud Server</button>
+  <div class="modal-card" style="text-align:center; max-width:430px;">
+    <div style="font-size:40px; margin-bottom:4px;">🇮🇩🦘</div>
+    <h2 style="font-size:20px; color:var(--gold);">BALAP KARUNG 17-AN</h2>
+    <p style="margin-bottom:12px; font-size:12px;">Masuk atau buat akun dengan <b>Username & Password</b> agar progres tersimpan dan bisa dipakai di HP lain.</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-tab="login">🔑 Masuk</button>
+      <button class="auth-tab" data-auth-tab="register">📝 Daftar Akun</button>
+      <button class="auth-tab" data-auth-tab="import">📲 Pindah HP</button>
+    </div>
+
+    <!-- TAB MASUK -->
+    <div id="auth-login">
+      <label class="field-label">Username</label>
+      <input type="text" id="loginUser" class="input" maxlength="16" placeholder="Masukkan username" autocomplete="username">
+      <label class="field-label">Password</label>
+      <input type="password" id="loginPass" class="input" maxlength="32" placeholder="Masukkan password" autocomplete="current-password">
+      <button class="btn btn-gold" style="width:100%; margin-top:14px; padding:11px;" id="btnSubmitLogin">🔑 Masuk ke Game</button>
+    </div>
+
+    <!-- TAB DAFTAR -->
+    <div id="auth-register" class="hidden">
+      <label class="field-label">Buat Username (3–16 karakter, huruf/angka/_)</label>
+      <input type="text" id="regUser" class="input" maxlength="16" placeholder="Contoh: JagoKarung17" autocomplete="username">
+      <label class="field-label">Buat Password (min. 4 karakter)</label>
+      <input type="password" id="regPass" class="input" maxlength="32" placeholder="Buat password rahasia" autocomplete="new-password">
+      <label class="field-label">Ulangi Password</label>
+      <input type="password" id="regPass2" class="input" maxlength="32" placeholder="Ketik ulang password" autocomplete="new-password">
+      <button class="btn btn-green" style="width:100%; margin-top:14px; padding:11px;" id="btnSubmitRegister">📝 Daftar & Mulai Main</button>
+    </div>
+
+    <!-- TAB PINDAH HP (IMPOR KODE) -->
+    <div id="auth-import" class="hidden">
+      <p style="text-align:left; font-size:12px; margin-bottom:4px;">Tempel <b>Kode Pindah HP</b> dari HP lamamu, lalu masukkan password akunmu untuk membuka progres di HP ini.</p>
+      <textarea id="importCodeInput" class="input" style="min-height:76px; font-family:monospace; font-size:11px;" placeholder="Tempel kode BK1-... di sini"></textarea>
+      <label class="field-label">Password Akun</label>
+      <input type="password" id="importPass" class="input" maxlength="32" placeholder="Masukkan password akun">
+      <button class="btn btn-primary" style="width:100%; margin-top:12px; padding:11px;" id="btnSubmitImport">📲 Pulihkan Akun di HP Ini</button>
+    </div>
+
+    <div id="loginStatus" class="status-msg hidden"></div>
+    <div id="cloudIndicator" style="margin-top:10px; font-size:11px; color:var(--muted);">Mode Penyimpanan: 💾 Lokal + 📲 Kode Pindah HP</div>
+  </div>
+</div>
+
+<!-- TRANSFER ACCOUNT MODAL (z: 45) -->
+<div id="transferModal" class="overlay hidden">
+  <div class="modal-card">
+    <h2>📲 Pindah Akun ke HP Lain</h2>
+    <p id="transferDesc">Salin <b>Kode Pindah HP</b> di bawah ini, kirim ke HP barumu (lewat WA/Catatan), lalu tempel di tab <b>📲 Pindah HP</b> pada halaman login dan masukkan passwordmu.</p>
+    <textarea id="transferCodeOut" class="code-box" readonly></textarea>
+    <div id="transferMsg" style="font-size:12px; color:#4ade80; margin-top:6px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button class="btn btn-secondary" id="btnCloseTransfer">Tutup</button>
+      <button class="btn btn-gold" id="btnCopyTransfer">📋 Salin Kode</button>
+    </div>
+  </div>
+</div>
+
+<!-- TUTORIAL MANDATORY PROMPT (z: 45) -->
+<div id="tutPromptModal" class="overlay hidden">
+  <div class="modal-card" style="text-align:center;">
+    <div style="font-size:44px; margin-bottom:6px;">🎓</div>
+    <h2>Selamat Datang di Lomba 17-an!</h2>
+    <p style="margin:8px 0 16px;">Sebelum bertanding di Chapter 1 & 2, selesaikan dulu <b>Level 0: Tutorial Awal (250m)</b> untuk mempelajari lompatan, pindah jalur, dan power-up. Berhadiah <b>+200 Koin & +60 XP</b>!</p>
+    <button class="btn btn-gold" style="width:100%;" id="btnStartMandatoryTut">▶ Mulai Tutorial Wajib</button>
+  </div>
+</div>
+
+<!-- HELP MODAL (z: 45) -->
+<div id="helpModal" class="overlay hidden">
+  <div class="modal-card">
+    <h2>❓ Cara Main Balap Karung 17-an</h2>
+    <ul style="font-size:13px; color:#e2e8f0; margin:10px 0 14px 18px; line-height:1.6;">
+      <li><b>Lompat & Perfect Hop:</b> Tekan <b>LOMPAT!</b> (atau <b>SPASI</b>). Tekan lagi tepat saat mendarat untuk <b>PERFECT HOP</b> (+kecepatan & combo).</li>
+      <li><b>Pindah Jalur:</b> Tekan <b>ATAS/BAWAH</b> (atau panah <b>↑ / ↓</b>) untuk menghindari lumpur, cone, kulit pisang, ban, dan gerobak.</li>
+      <li><b>Power-Up (1–6):</b> Beli di Toko lalu aktifkan saat balapan lewat tombol hotbar atau angka <b>1–6</b>.</li>
+      <li><b>Sistem CP & Bos:</b> Lawan di Level 3, 7, 10, dan 14 adalah <b>BOS</b> dengan Mode Amuk. Upgrade karaktermu jika label level berwarna merah!</li>
+    </ul>
+    <button class="btn btn-primary" style="width:100%;" id="btnCloseHelp">Mengerti!</button>
+  </div>
+</div>
+
+<!-- FIREBASE CONFIG MODAL (z: 55) -->
+<div id="firebaseConfigModal" class="overlay hidden">
+  <div class="modal-card">
+    <h2>⚙️ Konfigurasi Firebase (Opsional)</h2>
+    <p>Tempelkan JSON konfigurasi Firebase milikmu (cukup aktifkan Firestore Database) agar akun Username & Password otomatis tersinkron ke semua HP tanpa perlu salin kode.</p>
+    <textarea id="fbConfigInput" class="input" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+    <div id="fbConfigMsg" style="font-size:12px; margin-top:6px; color:var(--gold);"></div>
+    <div style="display:flex; justify-content:space-between; gap:8px; margin-top:12px;">
+      <button class="btn btn-secondary" id="btnResetFbConfig">Reset</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" id="btnCloseFbConfig">Tutup</button>
+        <button class="btn btn-gold" id="btnSaveFbConfig">Simpan & Muat Ulang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTO UPDATE TOAST (z: 65) -->
+<div id="updateToast" class="hidden">
+  <span style="font-size:13px; font-weight:800; color:#fff;">✨ Update Baru Tersedia!</span>
+  <button class="btn btn-gold" style="padding:6px 12px; font-size:12px;" id="btnApplyUpdate">Perbarui Sekarang</button>
+</div>
+
+<!-- PORTRAIT WARNING (z: 60) -->
+<div id="portraitWarning" class="overlay">
+  <div style="font-size:54px;">📱🔄</div>
+  <h2>Putar Layar ke Landscape</h2>
+  <p style="max-width:300px;">Game Lomba Balap Karung 17-an dirancang terbaik untuk layar mendatar (landscape).</p>
+  <button class="btn btn-gold" id="ignorePortraitBtn">Tetap Main di Portrait</button>
+</div>
+
+<script>
+// ==================== GAME DATA & CONFIG ====================
+const CHARACTERS = [
+  { id: 'budi', name: 'Budi', gender: 'M', hair: '#1e293b', title: 'Jagoan Kampung', price: 0, color: '#ef4444', sack: '#b45309', base: { spd: 4, jmp: 4, sta: 4 } },
+  { id: 'siti', name: 'Siti', gender: 'F', hair: '#292524', title: 'Lincah Merdeka', price: 500, color: '#ec4899', sack: '#a16207', base: { spd: 5, jmp: 5, sta: 4 } },
+  { id: 'joko', name: 'Joko', gender: 'M', hair: '#451a03', title: 'Stamina Baja', price: 950, color: '#3b82f6', sack: '#92400e', base: { spd: 5, jmp: 4, sta: 6 } },
+  { id: 'rina', name: 'Rina', gender: 'F', hair: '#3f1d0b', title: 'Pelompat Kilat', price: 1600, color: '#10b981', sack: '#78350f', base: { spd: 6, jmp: 6, sta: 5 } },
+  { id: 'asep', name: 'Asep', gender: 'M', hair: '#18181b', title: 'Jawara Sunda', price: 2400, color: '#f97316', sack: '#9a3412', base: { spd: 7, jmp: 7, sta: 6 } },
+  { id: 'putri', name: 'Putri', gender: 'F', hair: '#4c1d95', title: 'Srikandi Nusantara', price: 3300, color: '#a855f7', sack: '#6b21a8', base: { spd: 8, jmp: 7, sta: 7 } },
+  { id: 'garuda', name: 'Pendekar Garuda', gender: 'M', hair: '#0f172a', title: 'Legenda 17-an', price: 4400, color: '#facc15', sack: '#7c2d12', base: { spd: 9, jmp: 8, sta: 8 } },
+  { id: 'bima', name: 'Bima', gender: 'M', hair: '#0284c7', title: 'Ksatria Petir', price: 5800, color: '#06b6d4', sack: '#155e75', base: { spd: 10, jmp: 9, sta: 9 } },
+  { id: 'lestari', name: 'Lestari', gender: 'F', hair: '#064e3b', title: 'Pawang Mistis', price: 7200, color: '#34d399', sack: '#065f46', base: { spd: 11, jmp: 10, sta: 10 } },
+  // 5 Karakter Baru (v9)
+  { id: 'dika', name: 'Dika', gender: 'M', hair: '#7f1d1d', title: 'Pelari Api', price: 9000, color: '#f43f5e', sack: '#881337', base: { spd: 12, jmp: 11, sta: 10 } },
+  { id: 'tari', name: 'Tari', gender: 'F', hair: '#581c87', title: 'Ratu Angin', price: 11000, color: '#d946ef', sack: '#701a75', base: { spd: 13, jmp: 12, sta: 11 } },
+  { id: 'reza', name: 'Reza', gender: 'M', hair: '#1e3a8a', title: 'Kapten Turbo', price: 13500, color: '#38bdf8', sack: '#0c4a6e', base: { spd: 14, jmp: 13, sta: 12 } },
+  { id: 'citra', name: 'Citra', gender: 'F', hair: '#78350f', title: 'Pendekar Langit', price: 16500, color: '#fbbf24', sack: '#713f12', base: { spd: 15, jmp: 14, sta: 13 } },
+  { id: 'mahesa', name: 'Mahesa', gender: 'M', hair: '#0f172a', title: 'Dewa Karung', price: 20000, color: '#e2e8f0', sack: '#334155', base: { spd: 17, jmp: 16, sta: 15 } }
+];
+
+const SACK_SKINS = [
+  { id: 'goni', name: 'Karung Goni', price: 0, color: '#b45309', stripe: '#78350f', bonus: { spd: 0, jmp: 0, sta: 0 }, desc: 'Karung klasik standar lomba 17-an.' },
+  { id: 'merahputih', name: 'Merah Putih', price: 600, color: '#dc2626', stripe: '#f8fafc', bonus: { spd: 2, jmp: 1, sta: 2 }, desc: 'Semangat kemerdekaan (+2 SPD, +1 JMP, +2 STA).' },
+  { id: 'batik', name: 'Karung Batik', price: 1400, color: '#92400e', stripe: '#facc15', bonus: { spd: 3, jmp: 2, sta: 4 }, desc: 'Motif tradisi berdaya (+3 SPD, +2 JMP, +4 STA).' },
+  { id: 'emas', name: 'Karung Emas', price: 2800, color: '#eab308', stripe: '#fef08a', bonus: { spd: 5, jmp: 4, sta: 4 }, desc: 'Berkilau mewah (+5 SPD, +4 JMP, +4 STA).' },
+  { id: 'petir', name: 'Karung Petir', price: 5000, color: '#0284c7', stripe: '#38bdf8', bonus: { spd: 7, jmp: 6, sta: 5 }, desc: 'Energi kilat superhero (+7 SPD, +6 JMP, +5 STA).' },
+  { id: 'mistis', name: 'Karung Mistis', price: 8500, color: '#4c1d95', stripe: '#34d399', bonus: { spd: 10, jmp: 9, sta: 8 }, desc: 'Aura penguasa multiverse (+10 SPD, +9 JMP, +8 STA).' }
+];
+
+const POWERUPS = [
+  { id: 'esteh', key: '1', icon: '🧋', name: 'Es Teh Manis', price: 80, desc: 'Pulihkan Stamina 100% instan.' },
+  { id: 'turbo', key: '2', icon: '🚩', name: 'Bendera Turbo', price: 140, desc: 'Kecepatan super +45% selama 4 dtk.' },
+  { id: 'tameng', key: '3', icon: '🛡️', name: 'Tameng Bambu', price: 120, desc: 'Kebal terhadap 1 tabrakan rintangan.' },
+  { id: 'magnet', key: '4', icon: '🧲', name: 'Magnet Koin', price: 100, desc: 'Tarik semua koin di lintasan selama 8 dtk.' },
+  { id: 'sepatu', key: '5', icon: '👟', name: 'Sepatu Per', price: 130, desc: 'Lompatan tinggi melampaui pagar 6 dtk.' },
+  { id: 'peluit', key: '6', icon: '❄️', name: 'Peluit Beku', price: 160, desc: 'Perlambat semua lawan 45% selama 4 dtk.' },
+  { id: 'roket', key: '7', icon: '🚀', name: 'Roket 17-an', price: 220, desc: 'Meluncur super cepat +75% & kebal 3 dtk!' },
+  { id: 'bintang', key: '8', icon: '✨', name: 'Bintang Sakti', price: 260, desc: 'Kebal rintangan & stamina tak berkurang 5 dtk.' },
+  // 2 Power-Up Baru (v9)
+  { id: 'kilat', key: '9', icon: '⚡', name: 'Kilat Super', price: 320, desc: 'Dash kilat +85% & kejutkan lawan selama 2.5 dtk!' },
+  { id: 'ramuan', key: '0', icon: '🧪', name: 'Ramuan Dewa', price: 380, desc: 'Stamina penuh + kecepatan +60% + lompat tinggi 5 dtk!' }
+];
+
+const BOSS_POOL = [
+  { name: 'Raja Pocong 👻', color: '#f8fafc', isPocong: true, archetype: 'ghost', skill: 'Lempar Pisang Mistis' },
+  { name: 'Kuntilanak Kilat 👻', color: '#e2e8f0', isPocong: true, archetype: 'ghost', skill: 'Teror Kabut' },
+  { name: 'Kapten Petir 🦸', color: '#06b6d4', isPocong: false, archetype: 'hero', skill: 'Dash Petir' },
+  { name: 'Pendekar Api 🦸', color: '#f97316', isPocong: false, archetype: 'hero', skill: 'Bola Api' },
+  { name: 'Srikandi Angin 🦸', color: '#22c55e', isPocong: false, archetype: 'hero', skill: 'Angin Kencang' }
+];
+
+const BOSS_TAUNTS = [
+  'Kamu nggak akan bisa menang!',
+  'Kau masih terlalu lemah!',
+  'Menyerahlah sekarang sebelum malu!',
+  'Upgrade dulu karakternya, baru lawan aku!',
+  'Rasakan kekuatanku!'
+];
+
+// Generate 10 Chapters x 7 Levels = 70 Levels (with rebalanced/smaller coin rewards so it's more challenging)
+const CHAPTER_NAMES = {
+  1: 'Desa Merdeka', 2: 'Stadion Nasional', 3: 'Malam Pesta Rakyat',
+  4: 'Arena Internasional', 5: 'Lembah Pocong', 6: 'Kota Hantu',
+  7: 'Markas Superhero', 8: 'Gunung Api', 9: 'Negeri Awan', 10: 'Multiverse Karung'
+};
+
+const LEVELS = [];
+for (let ch = 1; ch <= 10; ch++) {
+  for (let num = 1; num <= 7; num++) {
+    const id = (ch - 1) * 7 + num;
+    const isBossLv = (num === 3 || num === 7);
+    let boss = null;
+    if (isBossLv) {
+      if (id === 35) boss = { name: 'Raja Pocong 👻', color: '#f8fafc', isPocong: true, archetype: 'ghost' };
+      else if (id === 70) boss = { name: 'Overlord Multiverse 🦸👻', color: '#a855f7', isPocong: false, archetype: 'hero' };
+      else if (ch >= 6) boss = { ...BOSS_POOL[(id + ch) % BOSS_POOL.length] };
+      else boss = {
+        name: ['Pak RT Kilat','Bang Jago Karung','Bu Lurah Turbo','Raja Karung Emas','Kang Ojek Roket','Mbah Lampion Sakti','Kapten Turbo Global','Kaisar Karung Dunia','Genderuwo Pelompat'][Math.min(8, (ch - 1) * 2 + (num === 7 ? 1 : 0))],
+        color: isBossLv && ch === 5 ? '#7c3aed' : '#dc2626',
+        isPocong: false,
+        archetype: ch === 5 ? 'ghost' : 'hero'
+      };
+    }
+    const baseReward = Math.round((55 + id * 16) * (isBossLv ? 1.55 : 1.0));
+    LEVELS.push({
+      id, ch, num,
+      name: isBossLv ? `${CHAPTER_NAMES[ch]} (Bos)` : `${CHAPTER_NAMES[ch]} ${num}`,
+      dist: 480 + id * 58,
+      recCP: Math.round(95 + id * 58 + (ch - 1) * 35),
+      aiSpd: Number((0.78 + id * 0.055).toFixed(2)),
+      rewardC: baseReward,
+      rewardX: Math.round(30 + id * 14),
+      boss
+    });
+  }
+}
+
+const TUTORIAL_LEVEL = { id: 0, ch: 0, num: 0, name: 'Level 0: Latihan', dist: 250, recCP: 0, aiSpd: 0.52, rewardC: 200, rewardX: 60, boss: null };
+
+// ==================== STATE & SAVE ====================
+function defaultSave() {
+  return {
+    username: '',
+    tutorialDone: false,
+    coins: 150,
+    xp: 0,
+    playerLevel: 1,
+    unlockedLevel: 1,
+    stars: {},
+    selectedChar: 'budi',
+    selectedSkin: 'goni',
+    ownedSkins: ['goni'],
+    equippedPowerups: ['esteh', 'turbo', 'tameng'],
+    ownedChars: ['budi'],
+    upgrades: { budi: { spd: 1, jmp: 1, sta: 1 } },
+    inventory: { esteh: 2, turbo: 1, tameng: 1, magnet: 0, sepatu: 0, peluit: 0, roket: 1, bintang: 0 },
+    lastDailyClaim: '',
+    questDate: '',
+    questProg: { jumps: 0, wins: 0, coins: 0 },
+    questClaimed: { jumps: false, wins: false, coins: false }
+  };
+}
+
+let saveData = defaultSave();
+let currentUser = null; // { uid, mode: 'google'|'cloud'|'guest', email, photoURL }
+let activeChapter = 1;
+let activeTab = 'levels';
+let muted = false;
+let fb = { ready: false, auth: null, db: null, fns: {} };
+
+// ==================== AUDIO (Web Audio API) ====================
+let audioCtx = null;
+function beep(freq, dur = 0.09, type = 'sine', vol = 0.14) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const sfx = {
+  hop: () => beep(320, 0.08, 'triangle', 0.15),
+  perfect: () => { beep(560, 0.08, 'sine', 0.16); setTimeout(() => beep(780, 0.1, 'sine', 0.15), 55); },
+  hit: () => beep(120, 0.22, 'sawtooth', 0.18),
+  coin: () => beep(880, 0.07, 'sine', 0.12),
+  powerup: () => { beep(440, 0.07, 'square', 0.1); setTimeout(() => beep(660, 0.12, 'square', 0.1), 70); },
+  win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.16, 'triangle', 0.16), i * 110)),
+  lose: () => [320, 260, 200].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'sawtooth', 0.13), i * 130))
+};
+
+// ==================== PROCEDURAL BGM (100% ORIGINAL & BEBAS COPYRIGHT) ====================
+let bgmEnabled = true;
+let bgmMode = 'none'; // 'menu' | 'race' | 'boss' | 'none'
+let bgmTimer = null;
+let bgmStep = 0;
+
+const BGM_TRACKS = {
+  // Lagu Menu: ceria & semangat 17-an (C Major, 130 BPM)
+  menu: {
+    tempo: 190,
+    melody: [523, 659, 784, 659, 880, 784, 659, 523, 587, 659, 698, 587, 659, 523, 392, 0],
+    bass:   [131, 0,   196, 0,   175, 0,   196, 0,   147, 0,   196, 0,   131, 0,   196, 0]
+  },
+  // Lagu Balapan: cepat & enerjik (G Major, 165 BPM)
+  race: {
+    tempo: 145,
+    melody: [392, 494, 587, 784, 659, 587, 494, 587, 523, 659, 784, 659, 587, 494, 440, 587],
+    bass:   [196, 196, 247, 294, 165, 165, 247, 294, 131, 131, 196, 262, 147, 147, 220, 294]
+  },
+  // Lagu Bos: tegang & intens (D Minor, 180 BPM)
+  boss: {
+    tempo: 130,
+    melody: [294, 349, 440, 415, 440, 523, 440, 349, 294, 330, 349, 440, 466, 440, 392, 330],
+    bass:   [147, 147, 147, 175, 147, 147, 131, 131, 117, 117, 117, 131, 147, 147, 165, 131]
+  },
+  // Lagu Dangdut Chiptune
+  disco: {
+    tempo: 165,
+    melody: [440, 523, 587, 659, 587, 523, 494, 523, 659, 587, 523, 440, 392, 440, 494, 0],
+    bass:   [110, 0,   165, 110, 147, 0,   196, 147, 131, 0,   196, 131, 110, 0,   165, 0]
+  },
+  // Lagu Heroik Merdeka
+  hero: {
+    tempo: 175,
+    melody: [392, 523, 659, 784, 784, 659, 587, 659, 523, 587, 659, 784, 880, 784, 659, 523],
+    bass:   [131, 131, 196, 196, 175, 175, 196, 196, 147, 147, 196, 196, 131, 196, 131, 0]
+  }
+};
+let bgmChoice = 'auto';
+let customAudioEl = null;
+
+function playBgmNote(freq, dur, type, vol) {
+  if (!freq || muted || !bgmEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function setBgmMode(mode) {
+  if (mode === 'none') {
+    bgmMode = 'none';
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    if (customAudioEl) customAudioEl.pause();
+    return;
+  }
+  if (bgmChoice === 'custom' && customAudioEl) {
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    bgmMode = 'custom';
+    if (bgmEnabled && !muted) customAudioEl.play().catch(() => {});
+    else customAudioEl.pause();
+    return;
+  }
+  if (customAudioEl) customAudioEl.pause();
+  const actualMode = (bgmChoice !== 'auto' && BGM_TRACKS[bgmChoice]) ? bgmChoice : mode;
+  if (bgmMode === actualMode && bgmTimer) return;
+  bgmMode = actualMode;
+  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+  if (!BGM_TRACKS[actualMode]) return;
+  bgmStep = 0;
+  const track = BGM_TRACKS[actualMode];
+  bgmTimer = setInterval(() => {
+    if (!bgmEnabled || muted) return;
+    const idx = bgmStep % track.melody.length;
+    playBgmNote(track.melody[idx], track.tempo / 1000 * 0.85, mode === 'boss' ? 'sawtooth' : 'triangle', 0.055);
+    playBgmNote(track.bass[idx], track.tempo / 1000 * 0.9, 'sine', 0.07);
+    bgmStep++;
+  }, track.tempo);
+}
+
+function updateBgmButtons() {
+  const icon = bgmEnabled ? '🎵' : '🔇';
+  const b1 = document.getElementById('btnBgmMenu');
+  const b2 = document.getElementById('btnBgmHud');
+  if (b1) b1.textContent = icon;
+  if (b2) b2.textContent = icon;
+}
+
+function toggleBgm() {
+  bgmEnabled = !bgmEnabled;
+  updateBgmButtons();
+  if (bgmEnabled) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+}
+
+// Unlock Web Audio on first user interaction
+window.addEventListener('pointerdown', () => {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}, { once: false });
+
+
+// ==================== CP & PROGRESSION ====================
+function getCharUpgrades(cid) {
+  if (!saveData.upgrades[cid]) saveData.upgrades[cid] = { spd: 1, jmp: 1, sta: 1 };
+  return saveData.upgrades[cid];
+}
+
+function getActiveSkin() {
+  return SACK_SKINS.find(s => s.id === saveData.selectedSkin) || SACK_SKINS[0];
+}
+function getPlayerCP(cid = saveData.selectedChar) {
+  const c = CHARACTERS.find(x => x.id === cid) || CHARACTERS[0];
+  const u = getCharUpgrades(c.id);
+  const sk = getActiveSkin();
+  const statScore = (c.base.spd + sk.bonus.spd + (u.spd - 1) * 2.2) * 14
+                  + (c.base.jmp + sk.bonus.jmp + (u.jmp - 1) * 2.0) * 12
+                  + (c.base.sta + sk.bonus.sta + (u.sta - 1) * 2.0) * 10;
+  return Math.round(statScore + (saveData.playerLevel - 1) * 18);
+}
+
+function addXP(amount) {
+  saveData.xp += amount;
+  while (saveData.xp >= saveData.playerLevel * 120) {
+    saveData.xp -= saveData.playerLevel * 120;
+    saveData.playerLevel++;
+    saveData.coins += 100;
+  }
+}
+
+// ==================== PASSWORD HASHING & ACCOUNT STORAGE ====================
+async function hashPassword(usernameLower, password) {
+  const text = 'BK17::' + usernameLower + '::' + password;
+  try {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) {}
+  let h1 = 0x811c9dc5, h2 = 5381;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    h1 ^= ch; h1 = Math.imul(h1, 0x01000193);
+    h2 = ((h2 << 5) + h2) ^ ch;
+  }
+  return ('fb_' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0'));
+}
+
+function getLocalAccounts() {
+  try { return JSON.parse(localStorage.getItem('bk_accounts_v1')) || {}; } catch (e) { return {}; }
+}
+
+function saveLocalAccounts(accs) {
+  try { localStorage.setItem('bk_accounts_v1', JSON.stringify(accs)); } catch (e) {}
+}
+
+function sanitizeSave(raw) {
+  const d = defaultSave();
+  if (!raw || typeof raw !== 'object') return d;
+  return {
+    ...d,
+    ...raw,
+    stars: raw.stars && typeof raw.stars === 'object' ? raw.stars : {},
+    ownedChars: Array.isArray(raw.ownedChars) && raw.ownedChars.length ? raw.ownedChars : ['budi'],
+    ownedSkins: Array.isArray(raw.ownedSkins) && raw.ownedSkins.length ? raw.ownedSkins : ['goni'],
+    selectedSkin: raw.selectedSkin || 'goni',
+    equippedPowerups: Array.isArray(raw.equippedPowerups) ? raw.equippedPowerups.slice(0, 3) : ['esteh', 'turbo', 'tameng'],
+    upgrades: raw.upgrades && typeof raw.upgrades === 'object' ? raw.upgrades : d.upgrades,
+    inventory: { ...d.inventory, ...(raw.inventory || {}) },
+    questProg: { ...d.questProg, ...(raw.questProg || {}) },
+    questClaimed: { ...d.questClaimed, ...(raw.questClaimed || {}) }
+  };
+}
+
+async function persistSave() {
+  if (!currentUser) return;
+  const key = currentUser.key;
+  const accs = getLocalAccounts();
+  accs[key] = {
+    username: currentUser.username,
+    passHash: currentUser.passHash,
+    save: saveData,
+    updatedAt: Date.now()
+  };
+  saveLocalAccounts(accs);
+
+  if (fb.ready && fb.db) {
+    setSyncLabel('⏳ Menyimpan...');
+    try {
+      const ref = fb.fns.doc(fb.db, 'balap_karung_accounts', key);
+      await fb.fns.setDoc(ref, {
+        username: currentUser.username,
+        passHash: currentUser.passHash,
+        save: saveData,
+        updatedAt: Date.now()
+      }, { merge: true });
+      setSyncLabel('☁️ Cloud Sync');
+    } catch (e) {
+      setSyncLabel('💾 Lokal');
+    }
+  } else {
+    setSyncLabel('💾 Lokal');
+  }
+}
+
+function setSyncLabel(txt) {
+  const el = document.getElementById('uiSyncStatus');
+  if (el) el.textContent = txt;
+}
+
+function generateTransferCode() {
+  if (!currentUser) return '';
+  const payload = { u: currentUser.username, p: currentUser.passHash, s: saveData };
+  const jsonStr = JSON.stringify(payload);
+  const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+  return 'BK1-' + b64;
+}
+
+function parseTransferCode(code) {
+  const trimmed = (code || '').trim();
+  if (!trimmed.startsWith('BK1-')) throw new Error('Kode harus diawali dengan BK1-');
+  const jsonStr = decodeURIComponent(escape(atob(trimmed.slice(4))));
+  const obj = JSON.parse(jsonStr);
+  if (!obj.u || !obj.p || !obj.s) throw new Error('Data kode tidak lengkap.');
+  return obj;
+}
+
+// ==================== UI RENDERING ====================
+function updateHeaderUI() {
+  document.getElementById('uiCoins').textContent = saveData.coins;
+  document.getElementById('uiPlayerLv').textContent = saveData.playerLevel;
+  document.getElementById('uiXp').textContent = saveData.xp;
+  document.getElementById('uiCP').textContent = getPlayerCP();
+  document.getElementById('uiUsername').textContent = saveData.username || 'Pemain';
+
+  const av = document.getElementById('uiAvatar');
+  if (currentUser && currentUser.photoURL) {
+    av.innerHTML = `<img src="${currentUser.photoURL}" alt="avatar">`;
+  } else {
+    av.textContent = (saveData.username || 'P').charAt(0).toUpperCase();
+  }
+
+  const tutDesc = document.getElementById('tutCardDesc');
+  const tutBtn = document.getElementById('btnPlayTutorial');
+  if (saveData.tutorialDone) {
+    tutDesc.textContent = '✅ Tutorial selesai! Chapter 1 & 2 sudah terbuka. Kamu tetap bisa berlatih kapan saja.';
+    tutBtn.textContent = '🔄 Latihan Lagi';
+  } else {
+    tutDesc.textContent = 'Wajib diselesaikan terlebih dahulu untuk membuka Chapter 1 & 2! Hadiah: +200 Koin & +60 XP.';
+    tutBtn.textContent = '▶ Mainkan Tutorial';
+  }
+}
+
+function renderLevels() {
+  const grid = document.getElementById('levelGrid');
+  const cp = getPlayerCP();
+  const list = LEVELS.filter(l => l.ch === activeChapter);
+  grid.innerHTML = list.map(lv => {
+    const lockedByTut = !saveData.tutorialDone;
+    const locked = lockedByTut || lv.id > saveData.unlockedLevel;
+    const stars = saveData.stars[lv.id] || 0;
+    const ratio = cp / lv.recCP;
+    let diffCls = 'green', diffTxt = 'Siap';
+    if (ratio < 0.82) { diffCls = 'red'; diffTxt = 'Wajib Upgrade!'; }
+    else if (ratio < 1.0) { diffCls = 'yellow'; diffTxt = 'Menantang'; }
+
+    return `
+      <div class="card ${lv.boss ? 'boss' : ''} ${locked ? 'locked' : ''}">
+        <div class="card-top">
+          <b>Ch.${lv.ch} - Lv.${lv.num}</b>
+          ${lv.boss ? `<span class="badge boss">👹 BOS</span>` : `<span class="badge ${diffCls}">${diffTxt}</span>`}
+        </div>
+        <div style="font-size:14px; font-weight:800;">${lv.name}</div>
+        <div style="font-size:11px; color:var(--muted);">
+          📏 ${lv.dist}m • ⚡ Rek. CP: ${lv.recCP}<br>
+          ${lv.boss ? `🔥 Bos: <b style="color:#facc15">${lv.boss.name}</b><br>` : ''}
+          🎁 +${lv.rewardC} Koin • +${lv.rewardX} XP
+        </div>
+        <div style="font-size:13px;">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+        <button class="btn ${locked ? 'btn-secondary' : 'btn-primary'}" data-play-level="${lv.id}" ${locked ? 'disabled' : ''}>
+          ${lockedByTut ? '🔒 Selesaikan Tutorial Dulu' : (locked ? '🔒 Terkunci' : '▶ Mulai Balapan')}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderChars() {
+  const grid = document.getElementById('charGrid');
+  grid.innerHTML = CHARACTERS.map(c => {
+    const owned = saveData.ownedChars.includes(c.id);
+    const selected = saveData.selectedChar === c.id;
+    const u = getCharUpgrades(c.id);
+    const cp = getPlayerCP(c.id);
+    const upCost = (lvl) => lvl * 140;
+
+    return `
+      <div class="card ${selected ? 'selected' : ''}">
+        <div class="card-top">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:16px; height:16px; border-radius:50%; background:${c.color}; display:inline-block;"></span>
+            <b>${c.name}</b>
+          </div>
+          <span class="badge green">CP ${cp}</span>
+        </div>
+        <div style="font-size:11px; color:var(--muted);">${c.title}</div>
+        ${['spd','jmp','sta'].map(stat => {
+          const label = stat === 'spd' ? 'Kecepatan' : stat === 'jmp' ? 'Lompatan' : 'Stamina';
+          const lv = u[stat];
+          const max = lv >= 10;
+          const cost = upCost(lv);
+          return `
+            <div class="stat-line">
+              <span style="width:66px;">${label}</span>
+              <div class="mini-bar"><div class="mini-fill" style="width:${(lv / 10) * 100}%"></div></div>
+              <span style="width:30px; text-align:right;">Lv.${lv}</span>
+              ${owned ? `<button class="icon-btn" data-up-char="${c.id}" data-up-stat="${stat}" ${max || saveData.coins < cost ? 'disabled' : ''}>${max ? 'MAX' : '🪙' + cost}</button>` : ''}
+            </div>
+          `;
+        }).join('')}
+        <div style="margin-top:4px;">
+          ${owned
+            ? `<button class="btn ${selected ? 'btn-green' : 'btn-gold'}" style="width:100%;" data-select-char="${c.id}">${selected ? '✅ Sedang Dipakai' : 'Pilih Karakter'}</button>`
+            : `<button class="btn btn-primary" style="width:100%;" data-buy-char="${c.id}" ${saveData.coins < c.price ? 'disabled' : ''}>🪙 Beli (${c.price} Koin)</button>`
+          }
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+
+function renderSkins() {
+  const grid = document.getElementById('skinGrid');
+  if (!grid) return;
+  grid.innerHTML = SACK_SKINS.map(s => {
+    const owned = saveData.ownedSkins.includes(s.id);
+    const sel = saveData.selectedSkin === s.id;
+    return `
+      <div class="card ${sel ? 'selected' : ''}">
+        <div class="card-top">
+          <span style="display:inline-block; width:28px; height:28px; border-radius:6px; background:${s.color}; border:3px solid ${s.stripe};"></span>
+          <span class="badge green">+${s.bonus.spd}S / +${s.bonus.jmp}J / +${s.bonus.sta}ST</span>
+        </div>
+        <b>${s.name}</b>
+        <div style="font-size:11px; color:var(--muted); flex:1;">${s.desc}</div>
+        ${owned
+          ? `<button class="btn ${sel ? 'btn-green' : 'btn-gold'}" data-select-skin="${s.id}">${sel ? '✅ Sedang Dipakai' : 'Pakai Skin'}</button>`
+          : `<button class="btn btn-primary" data-buy-skin="${s.id}" ${saveData.coins < s.price ? 'disabled' : ''}>🪙 Beli (${s.price} Koin)</button>`
+        }
+      </div>
+    `;
+  }).join('');
+}
+
+function renderShop() {
+  const eq = saveData.equippedPowerups || [];
+  const pill = document.getElementById('equipCountPill');
+  if (pill) pill.textContent = `Slot Terpasang: ${eq.length}/3`;
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = POWERUPS.map(p => {
+    const qty = saveData.inventory[p.id] || 0;
+    const isEq = eq.includes(p.id);
+    return `
+      <div class="card ${isEq ? 'selected' : ''}">
+        <div class="card-top">
+          <span style="font-size:26px;">${p.icon}</span>
+          <span class="badge yellow">Stok: ${qty}</span>
+        </div>
+        <b>${p.name} (Tombol ${p.key})</b>
+        <div style="font-size:12px; color:var(--muted); flex:1;">${p.desc}</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-gold" style="flex:1;" data-buy-pu="${p.id}" ${saveData.coins < p.price ? 'disabled' : ''}>🪙 ${p.price}</button>
+          <button class="btn ${isEq ? 'btn-green' : 'btn-secondary'}" style="flex:1;" data-equip-pu="${p.id}">${isEq ? '✅ Dipasang' : '➕ Pasang'}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+
+function ensureDailyReset() {
+  const t = todayStr();
+  if (saveData.questDate !== t) {
+    saveData.questDate = t;
+    saveData.questProg = { jumps: 0, wins: 0, coins: 0 };
+    saveData.questClaimed = { jumps: false, wins: false, coins: false };
+  }
+}
+
+const DAILY_QUESTS = [
+  { id: 'jumps', icon: '🦘', title: 'Pelompat Rajin', desc: 'Lakukan 25 kali lompatan di balapan.', target: 25, rewardC: 90, rewardX: 40 },
+  { id: 'wins', icon: '🏆', title: 'Juara Harian', desc: 'Menangkan 2 balapan di level mana saja.', target: 2, rewardC: 150, rewardX: 70 },
+  { id: 'coins', icon: '🪙', title: 'Kolektor Koin', desc: 'Kumpulkan 100 koin di lintasan.', target: 100, rewardC: 120, rewardX: 55 }
+];
+
+function renderQuests() {
+  ensureDailyReset();
+  const t = todayStr();
+  const claimedDaily = saveData.lastDailyClaim === t;
+  const btnDaily = document.getElementById('btnClaimDaily');
+  const descDaily = document.getElementById('dailyLoginDesc');
+  if (btnDaily) {
+    btnDaily.disabled = claimedDaily;
+    btnDaily.textContent = claimedDaily ? '✅ Sudah Diklaim Hari Ini' : '🎁 Klaim +120 Koin & +40 XP';
+  }
+  if (descDaily) {
+    descDaily.textContent = claimedDaily ? 'Kembali lagi besok untuk mengambil hadiah harian baru!' : 'Hadiah login harian siap diambil sekarang!';
+  }
+
+  const grid = document.getElementById('questGrid');
+  if (!grid) return;
+  grid.innerHTML = DAILY_QUESTS.map(q => {
+    const prog = Math.min(q.target, saveData.questProg[q.id] || 0);
+    const done = prog >= q.target;
+    const claimed = Boolean(saveData.questClaimed[q.id]);
+    const pct = Math.round((prog / q.target) * 100);
+    return `
+      <div class="card">
+        <div class="card-top">
+          <span style="font-size:24px;">${q.icon}</span>
+          <span class="badge ${done ? 'green' : 'yellow'}">${prog}/${q.target}</span>
+        </div>
+        <b>${q.title}</b>
+        <div style="font-size:12px; color:var(--muted);">${q.desc}</div>
+        <div class="quest-bar"><div class="quest-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:11px; color:var(--gold);">🎁 +${q.rewardC} Koin • +${q.rewardX} XP</div>
+        <button class="btn ${claimed ? 'btn-secondary' : (done ? 'btn-green' : 'btn-secondary')}" data-claim-quest="${q.id}" ${(!done || claimed) ? 'disabled' : ''}>
+          ${claimed ? '✅ Sudah Diklaim' : (done ? '🎁 Klaim Hadiah' : 'Belum Selesai')}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function refreshMenu() {
+  updateHeaderUI();
+  renderLevels();
+  renderChars();
+  renderSkins();
+  renderShop();
+  renderQuests();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  ['levels', 'chars', 'skins', 'shop', 'quests'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
+  refreshMenu();
+}
+
+// ==================== GAME ENGINE (CANVAS) ====================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let rafId = null;
+let race = null;
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(window.innerWidth * dpr);
+  canvas.height = Math.floor(window.innerHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+
+function renderHotbar() {
+  const hb = document.getElementById('hotbar');
+  const eqIds = (saveData.equippedPowerups || []).slice(0, 3);
+  const list = eqIds.map(id => POWERUPS.find(p => p.id === id)).filter(Boolean);
+  hb.innerHTML = list.length ? list.map((p, idx) => {
+    const qty = saveData.inventory[p.id] || 0;
+    return `
+      <button class="pu-slot ${qty > 0 ? 'has-stock' : 'empty'}" data-use-pu="${p.id}" title="${p.name}">
+        <span class="pu-key">${idx + 1}</span>
+        <span>${p.icon}</span>
+        <span class="pu-qty">${qty}</span>
+      </button>
+    `;
+  }).join('') : '<span style="font-size:11px; color:var(--muted); padding:6px;">Pilih 3 Power-Up di Toko</span>';
+}
+
+function startRace(levelObj) {
+  stopRaceLoop();
+  resizeCanvas();
+
+  // Grant free starter power-ups on Tutorial Level 0 so player can try them
+  if (levelObj.id === 0) {
+    if ((saveData.inventory.esteh || 0) < 1) saveData.inventory.esteh = 1;
+    if ((saveData.inventory.turbo || 0) < 1) saveData.inventory.turbo = 1;
+  }
+
+  const c = CHARACTERS.find(x => x.id === saveData.selectedChar) || CHARACTERS[0];
+  const u = getCharUpgrades(c.id);
+  const sk = getActiveSkin();
+  const playerSpd = 215 + (c.base.spd + sk.bonus.spd + (u.spd - 1) * 2.1) * 19 + (saveData.playerLevel - 1) * 3.5;
+  const playerJmp = 370 + (c.base.jmp + sk.bonus.jmp + (u.jmp - 1) * 1.8) * 16;
+  const playerMaxSta = 100 + (c.base.sta + sk.bonus.sta + (u.sta - 1) * 2.0) * 12 + (saveData.playerLevel - 1) * 4;
+
+  const racers = [
+    {
+      isPlayer: true, name: saveData.username || c.name, gender: c.gender, hair: c.hair, charId: c.id, color: c.color, sack: sk.color,
+      x: 0, lane: 1, laneY: 1, z: 0, vz: 0, vx: 0,
+      stamina: playerMaxSta, maxStamina: playerMaxSta,
+      baseSpd: playerSpd, jumpPow: playerJmp,
+      combo: 1, lastLandTime: -10, stun: 0,
+      shield: false, turbo: 0, magnet: 0, spring: 0, rocket: 0, star: 0,
+      finished: false, finishTime: 0
+    }
+  ];
+
+  // Add AI opponents
+  const aiCount = levelObj.id === 0 ? 2 : 3;
+  const aiNames = levelObj.boss ? [levelObj.boss.name, 'Pelari Cepat', 'Jagoan Desa'] : ['Agus', 'Dewi', 'Rudi'];
+  const aiColors = levelObj.boss ? [levelObj.boss.color, '#3b82f6', '#10b981'] : ['#3b82f6', '#ec4899', '#10b981'];
+
+  for (let i = 0; i < aiCount; i++) {
+    const isBoss = Boolean(levelObj.boss && i === 0);
+    const cpRatio = levelObj.recCP > 0 ? (getPlayerCP() / levelObj.recCP) : 1.0;
+    const underCpPenalty = cpRatio < 0.9 ? (1 + (0.9 - cpRatio) * 0.75) : 1.0;
+    const spdScale = levelObj.aiSpd * underCpPenalty * (isBoss ? 1.14 : (0.94 + i * 0.04));
+    racers.push({
+      isPlayer: false, isBoss, isPocong: Boolean(isBoss && levelObj.boss && levelObj.boss.isPocong), name: aiNames[i], gender: (aiNames[i].includes('Bu ') || aiNames[i] === 'Dewi') ? 'F' : 'M', hair: isBoss ? '#1f2937' : '#292524', color: aiColors[i], sack: isBoss ? '#581c87' : '#92400e',
+      x: 0, lane: i % 3, laneY: i % 3, z: 0, vz: 0, vx: 0,
+      stamina: 100, maxStamina: 100,
+      baseSpd: 280 * spdScale, jumpPow: 390,
+      stun: 0, hopTimer: 0.2 + i * 0.12, throwTimer: 3.2, rage: false,
+      finished: false, finishTime: 0
+    });
+  }
+
+  // Generate Obstacles & Coins along track (1 meter = 18 pixels)
+  const pxPerMeter = 18;
+  const finishPx = levelObj.dist * pxPerMeter;
+  const obstacles = [];
+  const coins = [];
+  const types = levelObj.ch === 2
+    ? ['mud', 'cone', 'banana', 'fence', 'tire', 'cart']
+    : (levelObj.id === 0 ? ['cone', 'mud'] : ['mud', 'cone', 'banana', 'fence']);
+
+  const stepMin = levelObj.id === 0 ? 520 : Math.max(250, 420 - levelObj.id * 11);
+  for (let x = 520; x < finishPx - 360; x += stepMin + Math.random() * 170) {
+    const safeLane = Math.floor(Math.random() * 3);
+    const count = (levelObj.ch === 2 && Math.random() < 0.55) ? 2 : 1;
+    const used = [];
+    for (let k = 0; k < count; k++) {
+      let lane = Math.floor(Math.random() * 3);
+      while (lane === safeLane || used.includes(lane)) lane = (lane + 1) % 3;
+      used.push(lane);
+      const t = types[Math.floor(Math.random() * types.length)];
+      obstacles.push({
+        x, lane, yLane: lane, type: t,
+        dir: Math.random() < 0.5 ? 1 : -1,
+        vx: t === 'tire' ? -110 : 0,
+        hit: false
+      });
+    }
+    if (Math.random() < 0.72) {
+      coins.push({ x: x + 90, lane: safeLane, taken: false });
+    }
+  }
+
+  race = {
+    level: levelObj,
+    pxPerMeter,
+    finishPx,
+    racers,
+    obstacles,
+    coins,
+    warnings: [],
+    popups: [],
+    time: 0,
+    freezeTimer: 0,
+    collectedCoins: 0,
+    over: false,
+    tutStep: 1,
+    tutJumps: 0,
+    tutMoved: false,
+    tutUsedPu: false,
+    lastTs: performance.now()
+  };
+
+  // Setup UI
+  document.getElementById('menuScreen').classList.add('hidden');
+  document.getElementById('resultModal').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('hudLevelName').textContent = levelObj.id === 0 ? 'Level 0: Tutorial' : `Ch.${levelObj.ch} - Lv.${levelObj.num}`;
+  document.getElementById('bossBanner').classList.toggle('hidden', !levelObj.boss);
+  const btEl = document.getElementById('bossTaunt');
+  if (levelObj.boss) {
+    document.getElementById('bossBanner').textContent = `🔥 BOSS BATTLE: ${levelObj.boss.name.toUpperCase()}! 🔥`;
+    setTimeout(() => document.getElementById('bossBanner').classList.add('hidden'), 3200);
+    btEl.textContent = `“${BOSS_TAUNTS[Math.floor(Math.random() * BOSS_TAUNTS.length)]}” — ${levelObj.boss.name}`;
+    btEl.classList.remove('hidden');
+  } else {
+    btEl.classList.add('hidden');
+  }
+  updateTutorialBanner();
+  renderHotbar();
+
+  // Setup progress bar dots for AI
+  const pt = document.getElementById('progTrack');
+  pt.innerHTML = '<div class="prog-dot player" id="progPlayer" style="left:0%">★</div>';
+  racers.forEach((r, idx) => {
+    if (!r.isPlayer) {
+      const d = document.createElement('div');
+      d.className = 'prog-dot' + (r.isBoss ? ' boss' : '');
+      d.id = 'progAi' + idx;
+      d.style.background = r.color;
+      d.textContent = r.isBoss ? '👹' : '';
+      pt.appendChild(d);
+    }
+  });
+
+  setBgmMode(levelObj.boss ? 'boss' : 'race');
+  rafId = requestAnimationFrame(gameLoop);
+}
+
+function stopRaceLoop() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+}
+
+function updateTutorialBanner() {
+  const b = document.getElementById('tutBanner');
+  if (!race || race.level.id !== 0) { b.classList.add('hidden'); return; }
+  b.classList.remove('hidden');
+  const t = document.getElementById('tutStepTitle');
+  const d = document.getElementById('tutStepDesc');
+  if (race.tutStep === 1) {
+    t.textContent = 'LANGKAH 1/4: LOMPAT & PERFECT HOP';
+    d.textContent = `Tekan tombol LOMPAT! (atau SPASI) 3 kali untuk melaju (${race.tutJumps}/3).`;
+  } else if (race.tutStep === 2) {
+    t.textContent = 'LANGKAH 2/4: PINDAH JALUR';
+    d.textContent = 'Tekan ATAS atau BAWAH (panah ↑/↓) untuk menghindari rintangan di depan!';
+  } else if (race.tutStep === 3) {
+    t.textContent = 'LANGKAH 3/4: PAKAI POWER-UP';
+    d.textContent = 'Sentuh Es Teh (1) atau Bendera Turbo (2) di bawah untuk mencoba Power-Up gratis!';
+  } else {
+    t.textContent = 'LANGKAH 4/4: CAPAI GARIS FINIS!';
+    d.textContent = 'Bagus sekali! Terus melompat sampai garis finis 250m untuk membuka Chapter 1!';
+  }
+}
+
+function addPopup(x, lane, text, color = '#facc15') {
+  if (!race) return;
+  race.popups.push({ x, lane, text, color, life: 1.0 });
+}
+
+function playerJump() {
+  if (!race || race.over) return;
+  const p = race.racers[0];
+  if (p.stun > 0 || p.z > 2) return;
+
+  const isPerfect = (race.time - p.lastLandTime) < 0.24 && p.lastLandTime > 0;
+  if (isPerfect) {
+    p.combo = Math.min(8, p.combo + 1);
+    sfx.perfect();
+    addPopup(p.x, p.lane, `PERFECT x${p.combo}!`, '#facc15');
+  } else {
+    p.combo = 1;
+    sfx.hop();
+  }
+
+  const staFactor = p.stamina > 12 ? 1.0 : 0.62;
+  const turboMult = p.rocket > 0 ? 1.75 : (p.turbo > 0 ? 1.45 : 1.0);
+  const comboMult = 1 + (p.combo - 1) * 0.065;
+  p.vx = p.baseSpd * staFactor * turboMult * comboMult;
+  p.vz = p.jumpPow * (p.spring > 0 ? 1.45 : 1.0);
+  if (p.star <= 0) p.stamina = Math.max(0, p.stamina - 8);
+  ensureDailyReset(); saveData.questProg.jumps = (saveData.questProg.jumps || 0) + 1;
+
+  if (race.level.id === 0 && race.tutStep === 1) {
+    race.tutJumps++;
+    if (race.tutJumps >= 3) race.tutStep = 2;
+    updateTutorialBanner();
+  }
+}
+
+function playerChangeLane(dir) {
+  if (!race || race.over) return;
+  const p = race.racers[0];
+  const next = Math.max(0, Math.min(2, p.lane + dir));
+  if (next !== p.lane) {
+    p.lane = next;
+    beep(420, 0.04, 'sine', 0.08);
+    if (race.level.id === 0 && race.tutStep === 2) {
+      race.tutMoved = true;
+      race.tutStep = 3;
+      updateTutorialBanner();
+    }
+  }
+}
+
+function usePowerUp(id) {
+  if (!race || race.over) return;
+  if ((saveData.inventory[id] || 0) <= 0) return;
+  saveData.inventory[id]--;
+  const p = race.racers[0];
+  sfx.powerup();
+
+  if (id === 'esteh') { p.stamina = p.maxStamina; addPopup(p.x, p.lane, '🧋 STAMINA PENUH!', '#4ade80'); }
+  if (id === 'turbo') { p.turbo = 4.0; addPopup(p.x, p.lane, '🚩 TURBO AKTIF!', '#facc15'); }
+  if (id === 'tameng') { p.shield = true; addPopup(p.x, p.lane, '🛡️ TAMENG AKTIF!', '#38bdf8'); }
+  if (id === 'magnet') { p.magnet = 8.0; addPopup(p.x, p.lane, '🧲 MAGNET KOIN!', '#f472b6'); }
+  if (id === 'sepatu') { p.spring = 6.0; addPopup(p.x, p.lane, '👟 LOMPAT TINGGI!', '#a3e635'); }
+  if (id === 'peluit') { race.freezeTimer = 4.0; addPopup(p.x, p.lane, '❄️ LAWAN BEKU!', '#67e8f9'); }
+  if (id === 'roket') { p.rocket = 3.0; addPopup(p.x, p.lane, '🚀 ROKET 17-AN!', '#f97316'); }
+  if (id === 'bintang') { p.star = 5.0; addPopup(p.x, p.lane, '✨ BINTANG SAKTI!', '#facc15'); }
+  if (id === 'kilat') { p.rocket = 2.5; race.freezeTimer = Math.max(race.freezeTimer, 2.5); addPopup(p.x, p.lane, '⚡ KILAT SUPER!', '#38bdf8'); }
+  if (id === 'ramuan') { p.stamina = p.maxStamina; p.turbo = 5.0; p.spring = 5.0; addPopup(p.x, p.lane, '🧪 RAMUAN DEWA!', '#a855f7'); }
+
+  if (race.level.id === 0 && race.tutStep === 3) {
+    race.tutUsedPu = true;
+    race.tutStep = 4;
+    updateTutorialBanner();
+  }
+  renderHotbar();
+  persistSave();
+}
+
+function updateRace(dt) {
+  race.time += dt;
+  if (race.freezeTimer > 0) race.freezeTimer = Math.max(0, race.freezeTimer - dt);
+
+  // Update Obstacles
+  for (const ob of race.obstacles) {
+    if (ob.type === 'tire') ob.x += ob.vx * dt;
+    if (ob.type === 'cart') {
+      ob.yLane += ob.dir * 0.9 * dt;
+      if (ob.yLane <= 0) { ob.yLane = 0; ob.dir = 1; }
+      if (ob.yLane >= 2) { ob.yLane = 2; ob.dir = -1; }
+      ob.lane = Math.round(ob.yLane);
+    }
+  }
+
+  // Update Warnings (Boss throws)
+  for (let i = race.warnings.length - 1; i >= 0; i--) {
+    const w = race.warnings[i];
+    w.t -= dt;
+    if (w.t <= 0) {
+      race.obstacles.push({ x: w.x, lane: w.lane, yLane: w.lane, type: 'banana', dir: 1, vx: 0, hit: false });
+      race.warnings.splice(i, 1);
+    }
+  }
+
+  const gravity = 1150;
+  for (const r of race.racers) {
+    if (r.finished) continue;
+    if (r.stun > 0) { r.stun = Math.max(0, r.stun - dt); r.vx *= 0.85; }
+    if (r.isPlayer) {
+      if (r.turbo > 0) r.turbo = Math.max(0, r.turbo - dt);
+      if (r.magnet > 0) r.magnet = Math.max(0, r.magnet - dt);
+      if (r.spring > 0) r.spring = Math.max(0, r.spring - dt);
+      if (r.rocket > 0) r.rocket = Math.max(0, r.rocket - dt);
+      if (r.star > 0) r.star = Math.max(0, r.star - dt);
+      if (r.z <= 0) r.stamina = Math.min(r.maxStamina, r.stamina + 14 * dt);
+    } else {
+      // AI Logic
+      const prog = r.x / race.finishPx;
+      if (r.isBoss && prog > 0.65 && !r.rage) {
+        r.rage = true;
+        addPopup(r.x, r.lane, '🔥 MODE AMUK!', '#ef4444');
+      }
+      if (r.isBoss) {
+        r.throwTimer -= dt * (r.rage ? 1.65 : 1.0);
+        if (r.throwTimer <= 0 && r.x > race.racers[0].x - 100) {
+          r.throwTimer = 3.4;
+          const targetLane = race.racers[0].lane;
+          race.warnings.push({ x: race.racers[0].x + 320, lane: targetLane, t: 0.75 });
+        }
+      }
+
+      // Dodge obstacles
+      const dodgeChance = Math.min(0.94, 0.42 + race.level.id * 0.04);
+      const ahead = race.obstacles.find(o => !o.hit && o.lane === r.lane && o.x > r.x + 15 && o.x < r.x + 150);
+      if (ahead && Math.random() < dodgeChance * dt * 8) {
+        const opts = [0, 1, 2].filter(l => l !== r.lane);
+        r.lane = opts[Math.floor(Math.random() * opts.length)];
+      }
+
+      // AI hop
+      r.hopTimer -= dt;
+      if (r.hopTimer <= 0 && r.z <= 0 && r.stun <= 0) {
+        const freezeMult = race.freezeTimer > 0 ? 0.55 : 1.0;
+        const rageMult = r.rage ? 1.18 : 1.0;
+        const sprintMult = (race.level.ch === 2 && prog > 0.7) ? 1.12 : 1.0;
+        r.vx = r.baseSpd * freezeMult * rageMult * sprintMult;
+        r.vz = r.jumpPow;
+        r.hopTimer = 0.06 + Math.random() * 0.14;
+      }
+    }
+
+    // Physics
+    r.laneY += (r.lane - r.laneY) * Math.min(1, dt * 12);
+    if (r.z > 0 || r.vz > 0) {
+      r.z += r.vz * dt;
+      r.vz -= gravity * dt;
+      if (r.z <= 0) {
+        r.z = 0; r.vz = 0; r.vx *= 0.35;
+        if (r.isPlayer) r.lastLandTime = race.time;
+      }
+    } else {
+      r.vx *= Math.pow(0.05, dt);
+    }
+    r.x += r.vx * dt;
+
+    // Collisions with Obstacles
+    for (const ob of race.obstacles) {
+      if (ob.hit) continue;
+      if (Math.abs(ob.x - r.x) < 26 && Math.abs(ob.yLane - r.laneY) < 0.42) {
+        const cleared = (ob.type === 'fence' && r.z > 52) || (ob.type !== 'fence' && r.z > 32);
+        if (!cleared) {
+          ob.hit = true;
+          if (r.isPlayer && (r.rocket > 0 || r.star > 0)) {
+            addPopup(r.x, r.lane, '✨ KEBAL!', '#facc15');
+          } else if (r.isPlayer && r.shield) {
+            r.shield = false;
+            addPopup(r.x, r.lane, '🛡️ TERLINDUNGI!', '#38bdf8');
+            sfx.powerup();
+          } else {
+            r.stun = ob.type === 'mud' ? 0.45 : 0.75;
+            r.vx = 0;
+            if (r.isPlayer) {
+              r.combo = 1;
+              sfx.hit();
+              addPopup(r.x, r.lane, '💥 TERSANDUNG!', '#f87171');
+            }
+          }
+        }
+      }
+    }
+
+    // Coins for Player
+    if (r.isPlayer) {
+      for (const co of race.coins) {
+        if (co.taken) continue;
+        const dist = Math.hypot(co.x - r.x, (co.lane - r.laneY) * 70);
+        if (r.magnet > 0 && dist < 240) {
+          co.x += (r.x - co.x) * Math.min(1, dt * 10);
+          co.lane += (r.laneY - co.lane) * Math.min(1, dt * 10);
+        }
+        if (Math.abs(co.x - r.x) < 34 && Math.abs(co.lane - r.laneY) < 0.55) {
+          co.taken = true;
+          race.collectedCoins += 5; ensureDailyReset(); saveData.questProg.coins = (saveData.questProg.coins || 0) + 10;
+          sfx.coin();
+          addPopup(r.x, r.lane, '+5 🪙', '#facc15');
+        }
+      }
+    }
+
+    // Finish Check
+    if (r.x >= race.finishPx) {
+      r.x = race.finishPx;
+      r.finished = true;
+      r.finishTime = race.time;
+      if (r.isPlayer) finishRace();
+    }
+  }
+
+  for (let i = race.popups.length - 1; i >= 0; i--) {
+    race.popups[i].life -= dt * 1.25;
+    if (race.popups[i].life <= 0) race.popups.splice(i, 1);
+  }
+}
+
+function finishRace() {
+  race.over = true;
+  const p = race.racers[0];
+  const rank = 1 + race.racers.filter(r => !r.isPlayer && (r.finished || r.x > p.x)).length;
+  const won = rank === 1 || race.level.id === 0;
+  const lv = race.level;
+
+  let earnedC = race.collectedCoins + (won ? lv.rewardC : Math.round(lv.rewardC * 0.35));
+  let earnedX = won ? lv.rewardX : Math.round(lv.rewardX * 0.4);
+
+  saveData.coins += earnedC;
+  addXP(earnedX);
+
+  if (won && lv.id > 0) { ensureDailyReset(); saveData.questProg.wins = (saveData.questProg.wins || 0) + 1; }
+  if (lv.id === 0) {
+    saveData.tutorialDone = true;
+  } else if (won) {
+    const stars = rank === 1 ? (p.stamina > 25 ? 3 : 2) : 1;
+    saveData.stars[lv.id] = Math.max(saveData.stars[lv.id] || 0, stars);
+    if (lv.id >= saveData.unlockedLevel && lv.id < 70) saveData.unlockedLevel = lv.id + 1;
+  }
+
+  persistSave();
+  won ? sfx.win() : sfx.lose();
+
+  document.getElementById('resEmoji').textContent = won ? '🏆' : '😅';
+  document.getElementById('resTitle').textContent = lv.id === 0 ? 'TUTORIAL SELESAI!' : (won ? 'JUARA 1! MERDEKA!' : `POSISI #${rank} — COBA LAGI!`);
+  document.getElementById('resSubtitle').textContent = `Waktu: ${race.time.toFixed(2)} dtk • Koin Lintasan: +${race.collectedCoins}`;
+  document.getElementById('resCoins').textContent = earnedC;
+  document.getElementById('resXp').textContent = earnedX;
+  document.getElementById('resTip').textContent = won
+    ? (lv.id === 0 ? '🎉 Mantap! Chapter 1 & 2 kini terbuka. Gunakan koin untuk membeli Power-Up atau Upgrade!' : '🔥 Keren! Lanjutkan ke level berikutnya atau upgrade karaktermu untuk menghadapi Bos!')
+    : '💡 Tips Taktis: Gunakan Perfect Hop tepat saat mendarat, pakai Bendera Turbo / Peluit Beku, dan Upgrade Kecepatan karaktermu!';
+  document.getElementById('btnGoUpgrade').classList.toggle('hidden', won);
+  document.getElementById('resultModal').classList.remove('hidden');
+}
+
+function drawRace() {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const p = race.racers[0];
+  const camX = p.x - W * 0.24;
+
+  // Sky (5 Chapter Themes)
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.44);
+  if (race.level.ch === 5) {
+    skyGrad.addColorStop(0, '#090418'); skyGrad.addColorStop(1, '#3b0764');
+  } else if (race.level.ch === 4) {
+    skyGrad.addColorStop(0, '#7c2d12'); skyGrad.addColorStop(1, '#fbbf24');
+  } else if (race.level.ch === 3) {
+    skyGrad.addColorStop(0, '#0f172a'); skyGrad.addColorStop(1, '#312e81');
+  } else if (race.level.ch === 2) {
+    skyGrad.addColorStop(0, '#1e3a8a'); skyGrad.addColorStop(1, '#38bdf8');
+  } else {
+    skyGrad.addColorStop(0, '#0284c7'); skyGrad.addColorStop(1, '#bae6fd');
+  }
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H * 0.44);
+
+  // Full Moon for Chapter 5 (Lembah Pocong)
+  if (race.level.ch === 5) {
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.arc(W * 0.82, H * 0.16, 30, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Festive 17-an flags bunting
+  const flagY = H * 0.34;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, flagY); ctx.lineTo(W, flagY); ctx.stroke();
+  const flagSpacing = 44;
+  const offset = -((camX * 0.5) % flagSpacing);
+  for (let x = offset - flagSpacing; x < W + flagSpacing; x += flagSpacing) {
+    ctx.fillStyle = (Math.floor((x - offset) / flagSpacing) % 2 === 0) ? '#dc2626' : '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(x, flagY); ctx.lineTo(x + 22, flagY); ctx.lineTo(x + 11, flagY + 20);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // Track Grass (3 Lanes)
+  const trackTop = H * 0.42;
+  const trackH = H * 0.58;
+  const laneH = trackH / 3;
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#15803d' : '#166534';
+    ctx.fillRect(0, trackTop + i * laneH, W, laneH);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.setLineDash([18, 14]);
+    ctx.beginPath();
+    ctx.moveTo(0, trackTop + i * laneH);
+    ctx.lineTo(W, trackTop + i * laneH);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Finish Line
+  const finX = race.finishPx - camX;
+  if (finX > -40 && finX < W + 60) {
+    for (let r = 0; r < 14; r++) {
+      ctx.fillStyle = r % 2 === 0 ? '#ffffff' : '#0f172a';
+      ctx.fillRect(finX, trackTop + r * (trackH / 14), 22, trackH / 14);
+    }
+  }
+
+  const laneCenterY = (laneVal) => trackTop + (laneVal + 0.55) * laneH;
+
+  // Boss Warnings
+  for (const w of race.warnings) {
+    const sx = w.x - camX;
+    const sy = laneCenterY(w.lane);
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+    ctx.fillRect(sx - 40, sy - 22, 80, 44);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('⚠️ AWAS!', sx, sy + 6);
+  }
+
+  // Coins
+  for (const co of race.coins) {
+    if (co.taken) continue;
+    const sx = co.x - camX;
+    if (sx < -30 || sx > W + 30) continue;
+    const sy = laneCenterY(co.lane);
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.arc(sx, sy - 10, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // Obstacles
+  const obEmoji = { mud: '💩', cone: '🚧', banana: '🍌', fence: '🪵', tire: '🛞', cart: '🛒' };
+  for (const ob of race.obstacles) {
+    if (ob.hit) continue;
+    const sx = ob.x - camX;
+    if (sx < -50 || sx > W + 50) continue;
+    const sy = laneCenterY(ob.yLane);
+    ctx.font = '28px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(obEmoji[ob.type] || '🚧', sx, sy + 4);
+  }
+
+  // Racers (sorted by laneY)
+  const sorted = [...race.racers].sort((a, b) => a.laneY - b.laneY);
+  for (const r of sorted) {
+    const sx = r.x - camX;
+    const sy = laneCenterY(r.laneY);
+    const jumpY = sy - r.z * 0.45;
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.beginPath(); ctx.ellipse(sx, sy + 14, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Rage / Turbo / Shield Aura
+    if (r.rage) {
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(sx, jumpY - 12, 30, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (r.isPlayer && r.shield) {
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(sx, jumpY - 12, 32, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Special POCONG Boss Rendering!
+    if (r.isPocong) {
+      // Spooky white-green glow
+      ctx.strokeStyle = r.rage ? '#ef4444' : '#a7f3d0';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(sx, jumpY - 14, 32, 0, Math.PI * 2); ctx.stroke();
+
+      // White Kain Kafan (Shroud body)
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(sx - 15, jumpY - 46, 30, 60, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Pocong Top Knot (Ikatan atas kepala)
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(sx - 7, jumpY - 46); ctx.lineTo(sx - 12, jumpY - 58);
+      ctx.lineTo(sx, jumpY - 51); ctx.lineTo(sx + 12, jumpY - 58);
+      ctx.lineTo(sx + 7, jumpY - 46); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Shroud tie straps (Tali pocong)
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(sx - 15, jumpY - 22); ctx.lineTo(sx + 15, jumpY - 22);
+      ctx.moveTo(sx - 14, jumpY - 4); ctx.lineTo(sx + 14, jumpY - 4);
+      ctx.stroke();
+
+      // Pale eerie face opening
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.ellipse(sx + 1, jumpY - 33, 9, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Glowing Eyes (Red when rage, eerie green normally)
+      ctx.fillStyle = r.rage ? '#ef4444' : '#10b981';
+      ctx.beginPath();
+      ctx.arc(sx - 2, jumpY - 35, 2.3, 0, Math.PI * 2);
+      ctx.arc(sx + 5, jumpY - 35, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Spooky O-mouth
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.ellipse(sx + 1.5, jumpY - 27, 3, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Name Tag
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(r.name, sx, jumpY - 63);
+      continue;
+    }
+
+    // Burlap Sack
+    ctx.fillStyle = r.sack;
+    ctx.beginPath();
+    ctx.roundRect(sx - 16, jumpY - 22, 32, 36, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Hair back (for female characters: ponytail / long hair)
+    const headY = jumpY - 33;
+    if (r.gender === 'F') {
+      ctx.fillStyle = r.hair || '#292524';
+      ctx.beginPath();
+      ctx.arc(sx - 11, headY + 2, 7, 0, Math.PI * 2);
+      ctx.arc(sx - 14, headY + 8, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Head
+    ctx.fillStyle = '#fed7aa';
+    ctx.beginPath(); ctx.arc(sx, headY, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.8; ctx.stroke();
+
+    // Hair top
+    ctx.fillStyle = r.hair || '#1e293b';
+    ctx.beginPath();
+    ctx.arc(sx, headY - 3, 12.5, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.fill();
+
+    // Red-White Headband (or Crown for Boss)
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(sx - 12, headY - 8, 24, 3.5);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - 12, headY - 4.5, 24, 3.5);
+    if (r.isBoss) {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(sx - 9, headY - 12); ctx.lineTo(sx - 5, headY - 20);
+      ctx.lineTo(sx, headY - 14); ctx.lineTo(sx + 5, headY - 20);
+      ctx.lineTo(sx + 9, headY - 12); ctx.closePath(); ctx.fill();
+    }
+
+    // Face: Eyes, Eyebrows, Blush/Mustache, Mouth
+    ctx.fillStyle = '#1e293b';
+    if (r.stun > 0) {
+      // Dizzy X eyes when stunned
+      ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('x  x', sx + 2, headY + 3);
+    } else {
+      // Eyes looking slightly right (direction of race)
+      ctx.beginPath();
+      ctx.arc(sx - 2.5, headY + 1, 1.8, 0, Math.PI * 2);
+      ctx.arc(sx + 5.5, headY + 1, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (r.gender === 'F') {
+        // Eyelashes & rosy cheeks for female
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(sx - 4, headY - 0.5); ctx.lineTo(sx - 6, headY - 2);
+        ctx.moveTo(sx + 7, headY - 0.5); ctx.lineTo(sx + 9, headY - 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
+        ctx.beginPath();
+        ctx.arc(sx - 5, headY + 4, 2.5, 0, Math.PI * 2);
+        ctx.arc(sx + 8, headY + 4, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Thicker eyebrows for male (angry if Boss)
+        ctx.strokeStyle = r.hair || '#1e293b'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        if (r.isBoss) {
+          ctx.moveTo(sx - 5, headY - 3); ctx.lineTo(sx, headY - 1);
+          ctx.moveTo(sx + 9, headY - 3); ctx.lineTo(sx + 4, headY - 1);
+        } else {
+          ctx.moveTo(sx - 5, headY - 2); ctx.lineTo(sx, headY - 2);
+          ctx.moveTo(sx + 3, headY - 2); ctx.lineTo(sx + 8, headY - 2);
+        }
+        ctx.stroke();
+        // Mustache for male Boss
+        if (r.isBoss) {
+          ctx.fillStyle = '#1f2937';
+          ctx.fillRect(sx - 3, headY + 4.5, 9, 2.2);
+        }
+      }
+    }
+
+    // Smile / Mouth
+    ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (r.isBoss && r.rage) {
+      ctx.arc(sx + 2, headY + 8, 3.5, Math.PI * 1.1, Math.PI * 1.9);
+    } else {
+      ctx.arc(sx + 2, headY + 5, 3.5, 0.15 * Math.PI, 0.85 * Math.PI);
+    }
+    ctx.stroke();
+
+    // Name Tag
+    ctx.fillStyle = r.isPlayer ? '#facc15' : '#ffffff';
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(r.name, sx, jumpY - 52);
+  }
+
+  // Popups
+  for (const pop of race.popups) {
+    const sx = pop.x - camX;
+    const sy = laneCenterY(pop.lane) - 65 - (1 - pop.life) * 35;
+    ctx.globalAlpha = Math.max(0, pop.life);
+    ctx.fillStyle = pop.color;
+    ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(pop.text, sx, sy);
+    ctx.globalAlpha = 1;
+  }
+
+  // HUD Updates
+  const rank = 1 + race.racers.filter(r => !r.isPlayer && r.x > p.x).length;
+  document.getElementById('hudPos').textContent = rank;
+  document.getElementById('hudCombo').textContent = 'x' + p.combo;
+  document.getElementById('hudStamina').style.width = Math.max(0, (p.stamina / p.maxStamina) * 100) + '%';
+  document.getElementById('hudDist').textContent = `${Math.floor(p.x / race.pxPerMeter)}m / ${race.level.dist}m`;
+  document.getElementById('hudTime').textContent = race.time.toFixed(2);
+  document.getElementById('progPlayer').style.left = Math.min(100, (p.x / race.finishPx) * 100) + '%';
+  race.racers.forEach((r, idx) => {
+    if (!r.isPlayer) {
+      const el = document.getElementById('progAi' + idx);
+      if (el) el.style.left = Math.min(100, (r.x / race.finishPx) * 100) + '%';
+    }
+  });
+}
+
+function gameLoop(ts) {
+  if (!race) return;
+  const dt = Math.min(0.05, (ts - race.lastTs) / 1000);
+  race.lastTs = ts;
+  if (!race.over) updateRace(dt);
+  drawRace();
+  rafId = requestAnimationFrame(gameLoop);
+}
+
+// ==================== AUTH & CLOUD SYNC ====================
+function showLoginMsg(msg, isError = true) {
+  const el = document.getElementById('loginStatus');
+  el.textContent = msg;
+  el.style.color = isError ? '#fca5a5' : '#86efac';
+  el.classList.remove('hidden');
+}
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.authTab === tab));
+  ['login', 'register', 'import'].forEach(t => document.getElementById('auth-' + t).classList.toggle('hidden', t !== tab));
+  document.getElementById('loginStatus').classList.add('hidden');
+}
+
+function enterGame(accountObj, syncText) {
+  currentUser = {
+    key: accountObj.username.toLowerCase(),
+    username: accountObj.username,
+    passHash: accountObj.passHash
+  };
+  saveData = sanitizeSave(accountObj.save);
+  saveData.username = currentUser.username;
+
+  try { localStorage.setItem('bk_active_session_v1', JSON.stringify(currentUser)); } catch (e) {}
+
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('menuScreen').classList.remove('hidden');
+  setSyncLabel(syncText);
+  setBgmMode('menu');
+  refreshMenu();
+
+  if (!saveData.tutorialDone) {
+    document.getElementById('tutPromptModal').classList.remove('hidden');
+  }
+}
+
+async function handleRegister() {
+  const username = document.getElementById('regUser').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+
+  if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) {
+    showLoginMsg('❌ Username harus 3–16 karakter (hanya huruf, angka, atau garis bawah _).');
+    return;
+  }
+  if (pass.length < 4) {
+    showLoginMsg('❌ Password minimal 4 karakter.');
+    return;
+  }
+  if (pass !== pass2) {
+    showLoginMsg('❌ Konfirmasi password tidak cocok.');
+    return;
+  }
+
+  const key = username.toLowerCase();
+  const localAccs = getLocalAccounts();
+  if (localAccs[key]) {
+    showLoginMsg('❌ Username sudah dipakai di HP ini. Silakan pilih username lain atau masuk.');
+    return;
+  }
+
+  showLoginMsg('⏳ Membuat akun...', false);
+  const passHash = await hashPassword(key, pass);
+  const freshSave = defaultSave();
+  freshSave.username = username;
+
+  if (fb.ready && fb.db) {
+    try {
+      const ref = fb.fns.doc(fb.db, 'balap_karung_accounts', key);
+      const snap = await fb.fns.getDoc(ref);
+      if (snap.exists()) {
+        showLoginMsg('❌ Username sudah terdaftar di Cloud. Silakan pakai username lain atau Masuk.');
+        return;
+      }
+      await fb.fns.setDoc(ref, { username, passHash, save: freshSave, updatedAt: Date.now() });
+    } catch (e) {
+      console.warn('Cloud register fallback local:', e);
+    }
+  }
+
+  localAccs[key] = { username, passHash, save: freshSave, updatedAt: Date.now() };
+  saveLocalAccounts(localAccs);
+  enterGame(localAccs[key], fb.ready ? '☁️ Cloud Sync' : '💾 Lokal');
+}
+
+async function handleLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!username || !pass) {
+    showLoginMsg('❌ Masukkan Username dan Password terlebih dahulu.');
+    return;
+  }
+
+  const key = username.toLowerCase();
+  showLoginMsg('⏳ Memeriksa akun...', false);
+  const passHash = await hashPassword(key, pass);
+  const localAccs = getLocalAccounts();
+  let acc = localAccs[key] || null;
+  let syncText = '💾 Lokal';
+
+  if (fb.ready && fb.db) {
+    try {
+      const ref = fb.fns.doc(fb.db, 'balap_karung_accounts', key);
+      const snap = await fb.fns.getDoc(ref);
+      if (snap.exists()) {
+        const cloudAcc = snap.data();
+        if (cloudAcc.passHash !== passHash) {
+          showLoginMsg('❌ Password salah! Coba periksa kembali.');
+          return;
+        }
+        if (!acc || (cloudAcc.updatedAt || 0) >= (acc.updatedAt || 0)) {
+          acc = cloudAcc;
+        }
+        localAccs[key] = acc;
+        saveLocalAccounts(localAccs);
+        syncText = '☁️ Cloud Sync';
+      }
+    } catch (e) {
+      console.warn('Cloud login skipped:', e);
+    }
+  }
+
+  if (!acc) {
+    showLoginMsg('❌ Akun tidak ditemukan di HP ini. Jika akun dibuat di HP lain, gunakan tab "📲 Pindah HP" (atau aktifkan Cloud Server).');
+    return;
+  }
+  if (acc.passHash !== passHash) {
+    showLoginMsg('❌ Password salah! Coba periksa kembali.');
+    return;
+  }
+
+  enterGame(acc, syncText);
+}
+
+async function handleImportAccount() {
+  const code = document.getElementById('importCodeInput').value.trim();
+  const pass = document.getElementById('importPass').value;
+  if (!code || !pass) {
+    showLoginMsg('❌ Tempel Kode Pindah HP dan masukkan password akunmu.');
+    return;
+  }
+  try {
+    const parsed = parseTransferCode(code);
+    const key = parsed.u.toLowerCase();
+    const passHash = await hashPassword(key, pass);
+    if (passHash !== parsed.p) {
+      showLoginMsg('❌ Password tidak cocok dengan Kode Pindah HP tersebut!');
+      return;
+    }
+    const localAccs = getLocalAccounts();
+    localAccs[key] = {
+      username: parsed.u,
+      passHash: parsed.p,
+      save: sanitizeSave(parsed.s),
+      updatedAt: Date.now()
+    };
+    saveLocalAccounts(localAccs);
+    enterGame(localAccs[key], fb.ready ? '☁️ Cloud Sync' : '💾 Lokal');
+    persistSave();
+  } catch (e) {
+    showLoginMsg('❌ Kode Pindah HP tidak valid: ' + e.message);
+  }
+}
+
+async function initFirebase() {
+  let cfg = null;
+  try {
+    const raw = localStorage.getItem('bk_custom_firebase_config');
+    if (raw) cfg = JSON.parse(raw);
+  } catch (e) {}
+  if (!cfg || !cfg.apiKey) return;
+
+  try {
+    const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const app = appMod.initializeApp(cfg);
+    fb.db = fsMod.getFirestore(app);
+    fb.fns = fsMod;
+    fb.ready = true;
+    const ind = document.getElementById('cloudIndicator');
+    if (ind) ind.textContent = 'Mode Penyimpanan: ☁️ Cloud Aktif (Otomatis Sinkron Antar HP)';
+  } catch (e) {
+    console.warn('Firebase init skipped:', e);
+  }
+}
+
+function tryAutoLogin() {
+  try {
+    const raw = localStorage.getItem('bk_active_session_v1');
+    if (!raw) return;
+    const sess = JSON.parse(raw);
+    const accs = getLocalAccounts();
+    if (sess && sess.key && accs[sess.key] && accs[sess.key].passHash === sess.passHash) {
+      enterGame(accs[sess.key], fb.ready ? '☁️ Cloud Sync' : '💾 Lokal');
+    }
+  } catch (e) {}
+}
+
+// ==================== BOOT & EVENTS ====================
+function bootApp() {
+  resizeCanvas();
+
+  document.getElementById('ignorePortraitBtn').addEventListener('click', () => {
+    document.getElementById('portraitWarning').style.display = 'none';
+  });
+
+  document.querySelectorAll('.auth-tab').forEach(b => b.addEventListener('click', () => switchAuthTab(b.dataset.authTab)));
+  document.getElementById('btnSubmitLogin').addEventListener('click', handleLogin);
+  document.getElementById('btnSubmitRegister').addEventListener('click', handleRegister);
+  document.getElementById('btnSubmitImport').addEventListener('click', handleImportAccount);
+
+  document.getElementById('loginPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
+  document.getElementById('regPass2').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleRegister(); });
+
+  document.getElementById('btnTransferHp').addEventListener('click', () => {
+    document.getElementById('transferCodeOut').value = generateTransferCode();
+    document.getElementById('transferMsg').textContent = '';
+    document.getElementById('transferModal').classList.remove('hidden');
+  });
+  document.getElementById('btnCloseTransfer').addEventListener('click', () => {
+    document.getElementById('transferModal').classList.add('hidden');
+  });
+  document.getElementById('btnCopyTransfer').addEventListener('click', async () => {
+    const box = document.getElementById('transferCodeOut');
+    box.select();
+    try {
+      await navigator.clipboard.writeText(box.value);
+      document.getElementById('transferMsg').textContent = '✅ Kode berhasil disalin! Kirim ke HP barumu.';
+    } catch (e) {
+      document.execCommand('copy');
+      document.getElementById('transferMsg').textContent = '✅ Kode dipilih! Tekan Salin/Copy secara manual jika belum tersalin.';
+    }
+  });
+
+  document.getElementById('btnOpenFbConfig').addEventListener('click', () => {
+    document.getElementById('fbConfigInput').value = localStorage.getItem('bk_custom_firebase_config') || '';
+    document.getElementById('fbConfigMsg').textContent = '';
+    document.getElementById('firebaseConfigModal').classList.remove('hidden');
+  });
+  document.getElementById('btnCloseFbConfig').addEventListener('click', () => {
+    document.getElementById('firebaseConfigModal').classList.add('hidden');
+  });
+  document.getElementById('btnResetFbConfig').addEventListener('click', () => {
+    localStorage.removeItem('bk_custom_firebase_config');
+    location.reload();
+  });
+  document.getElementById('btnSaveFbConfig').addEventListener('click', () => {
+    try {
+      const parsed = JSON.parse(document.getElementById('fbConfigInput').value.trim());
+      if (!parsed.apiKey) throw new Error('Field apiKey tidak ditemukan.');
+      localStorage.setItem('bk_custom_firebase_config', JSON.stringify(parsed));
+      location.reload();
+    } catch (e) {
+      document.getElementById('fbConfigMsg').textContent = '❌ Format JSON tidak valid: ' + e.message;
+    }
+  });
+
+  document.getElementById('btnStartMandatoryTut').addEventListener('click', () => {
+    document.getElementById('tutPromptModal').classList.add('hidden');
+    startRace(TUTORIAL_LEVEL);
+  });
+  document.getElementById('btnPlayTutorial').addEventListener('click', () => startRace(TUTORIAL_LEVEL));
+  document.getElementById('btnManualSave').addEventListener('click', () => { persistSave(); beep(600, 0.08); });
+  document.getElementById('btnOpenHelp').addEventListener('click', () => document.getElementById('helpModal').classList.remove('hidden'));
+  document.getElementById('btnCloseHelp').addEventListener('click', () => document.getElementById('helpModal').classList.add('hidden'));
+  document.getElementById('btnLogout').addEventListener('click', () => {
+    try { localStorage.removeItem('bk_active_session_v1'); } catch (e) {}
+    currentUser = null;
+    document.getElementById('menuScreen').classList.add('hidden');
+    setBgmMode('none');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('loginStatus').classList.add('hidden');
+    document.getElementById('loginPass').value = '';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('.ch-btn').forEach(b => b.addEventListener('click', () => {
+    activeChapter = Number(b.dataset.ch);
+    document.querySelectorAll('.ch-btn').forEach(x => x.classList.toggle('active', Number(x.dataset.ch) === activeChapter));
+    renderLevels();
+  }));
+
+  document.querySelector('.menu-body').addEventListener('click', (e) => {
+    const playBtn = e.target.closest('[data-play-level]');
+    if (playBtn) {
+      const lv = LEVELS.find(l => l.id === Number(playBtn.dataset.playLevel));
+      if (lv) startRace(lv);
+      return;
+    }
+    const selBtn = e.target.closest('[data-select-char]');
+    if (selBtn) {
+      saveData.selectedChar = selBtn.dataset.selectChar;
+      persistSave(); refreshMenu(); return;
+    }
+    const buyChar = e.target.closest('[data-buy-char]');
+    if (buyChar) {
+      const c = CHARACTERS.find(x => x.id === buyChar.dataset.buyChar);
+      if (c && saveData.coins >= c.price && !saveData.ownedChars.includes(c.id)) {
+        saveData.coins -= c.price;
+        saveData.ownedChars.push(c.id);
+        saveData.selectedChar = c.id;
+        sfx.powerup(); persistSave(); refreshMenu();
+      }
+      return;
+    }
+    const upBtn = e.target.closest('[data-up-char]');
+    if (upBtn) {
+      const cid = upBtn.dataset.upChar, st = upBtn.dataset.upStat;
+      const u = getCharUpgrades(cid);
+      const cost = u[st] * 140;
+      if (u[st] < 10 && saveData.coins >= cost) {
+        saveData.coins -= cost;
+        u[st]++;
+        sfx.perfect(); persistSave(); refreshMenu();
+      }
+      return;
+    }
+    const buyPu = e.target.closest('[data-buy-pu]');
+    if (buyPu) {
+      const p = POWERUPS.find(x => x.id === buyPu.dataset.buyPu);
+      if (p && saveData.coins >= p.price) {
+        saveData.coins -= p.price;
+        saveData.inventory[p.id] = (saveData.inventory[p.id] || 0) + 1;
+        sfx.coin(); persistSave(); refreshMenu();
+      }
+      return;
+    }
+    const selSkin = e.target.closest('[data-select-skin]');
+    if (selSkin) {
+      saveData.selectedSkin = selSkin.dataset.selectSkin;
+      persistSave(); refreshMenu(); return;
+    }
+    const buySkin = e.target.closest('[data-buy-skin]');
+    if (buySkin) {
+      const sk = SACK_SKINS.find(x => x.id === buySkin.dataset.buySkin);
+      if (sk && saveData.coins >= sk.price && !saveData.ownedSkins.includes(sk.id)) {
+        saveData.coins -= sk.price;
+        saveData.ownedSkins.push(sk.id);
+        saveData.selectedSkin = sk.id;
+        sfx.powerup(); persistSave(); refreshMenu();
+      }
+      return;
+    }
+    const eqPu = e.target.closest('[data-equip-pu]');
+    if (eqPu) {
+      const id = eqPu.dataset.equipPu;
+      if (!Array.isArray(saveData.equippedPowerups)) saveData.equippedPowerups = [];
+      const idx = saveData.equippedPowerups.indexOf(id);
+      if (idx >= 0) saveData.equippedPowerups.splice(idx, 1);
+      else if (saveData.equippedPowerups.length < 3) saveData.equippedPowerups.push(id);
+      else { alert('Maksimal 3 Power-Up yang bisa dipasang! Lepas salah satu dulu.'); }
+      persistSave(); refreshMenu(); return;
+    }
+    const claimQ = e.target.closest('[data-claim-quest]');
+    if (claimQ) {
+      const q = DAILY_QUESTS.find(x => x.id === claimQ.dataset.claimQuest);
+      ensureDailyReset();
+      if (q && (saveData.questProg[q.id] || 0) >= q.target && !saveData.questClaimed[q.id]) {
+        saveData.questClaimed[q.id] = true;
+        saveData.coins += q.rewardC;
+        addXP(q.rewardX);
+        sfx.win(); persistSave(); refreshMenu();
+      }
+    }
+  });
+
+  document.getElementById('bgmSelect').addEventListener('change', (e) => {
+    bgmChoice = e.target.value;
+    document.getElementById('musicStatusTxt').textContent = 'Aktif: ' + e.target.options[e.target.selectedIndex].text;
+    setBgmMode(race ? (race.level.boss ? 'boss' : 'race') : 'menu');
+  });
+  document.getElementById('customAudioInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    if (customAudioEl) customAudioEl.pause();
+    customAudioEl = new Audio(url);
+    customAudioEl.loop = true;
+    customAudioEl.volume = 0.5;
+    bgmChoice = 'custom';
+    document.getElementById('bgmSelect').value = 'custom';
+    document.getElementById('musicStatusTxt').textContent = 'Lagu Sendiri: ' + file.name;
+    setBgmMode(race ? (race.level.boss ? 'boss' : 'race') : 'menu');
+  });
+
+  document.getElementById('btnClaimDaily').addEventListener('click', () => {
+    const t = todayStr();
+    if (saveData.lastDailyClaim === t) return;
+    saveData.lastDailyClaim = t;
+    saveData.coins += 120;
+    addXP(50);
+    sfx.win(); persistSave(); refreshMenu();
+  });
+
+  window.showUpdateToast = () => {
+    document.getElementById('updateToast').classList.remove('hidden');
+  };
+  document.getElementById('btnApplyUpdate').addEventListener('click', () => {
+    if (pendingSwWorker) pendingSwWorker.postMessage({ type: 'SKIP_WAITING' });
+    else location.reload();
+  });
+
+  document.getElementById('btnJump').addEventListener('pointerdown', (e) => { e.preventDefault(); playerJump(); });
+  document.getElementById('btnUp').addEventListener('pointerdown', (e) => { e.preventDefault(); playerChangeLane(-1); });
+  document.getElementById('btnDown').addEventListener('pointerdown', (e) => { e.preventDefault(); playerChangeLane(1); });
+  document.getElementById('hotbar').addEventListener('click', (e) => {
+    const slot = e.target.closest('[data-use-pu]');
+    if (slot) usePowerUp(slot.dataset.usePu);
+  });
+  document.getElementById('btnBgmMenu').addEventListener('click', toggleBgm);
+  document.getElementById('btnBgmHud').addEventListener('click', toggleBgm);
+  document.getElementById('btnMute').addEventListener('click', () => {
+    muted = !muted;
+    document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊';
+  });
+  document.getElementById('btnQuitRace').addEventListener('click', () => {
+    stopRaceLoop(); race = null;
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('menuScreen').classList.remove('hidden');
+    setBgmMode('menu');
+    refreshMenu();
+  });
+
+  document.getElementById('btnRetry').addEventListener('click', () => { if (race) startRace(race.level); });
+  document.getElementById('btnGoUpgrade').addEventListener('click', () => {
+    stopRaceLoop(); race = null;
+    document.getElementById('resultModal').classList.add('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('menuScreen').classList.remove('hidden');
+    setBgmMode('menu');
+    switchTab('chars');
+  });
+  document.getElementById('btnBackMenu').addEventListener('click', () => {
+    stopRaceLoop(); race = null;
+    document.getElementById('resultModal').classList.add('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('menuScreen').classList.remove('hidden');
+    setBgmMode('menu');
+    switchTab('levels');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!race || race.over) return;
+    if (e.code === 'Space') { e.preventDefault(); playerJump(); }
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); playerChangeLane(-1); }
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); playerChangeLane(1); }
+    const pu = POWERUPS.find(p => p.key === e.key);
+    if (pu) usePowerUp(pu.id);
+  });
+
+  initFirebase().then(() => tryAutoLogin());
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootApp);
+} else {
+  bootApp();
+}
+</script>
+</body>
+</html>
