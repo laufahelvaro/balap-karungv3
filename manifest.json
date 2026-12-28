@@ -1,12 +1,12 @@
 {
-  "name": "Lomba Balap Karung 17-an: Ultimate Campaign",
+  "name": "Lomba Balap Karung 17-an v10.2: Ultimate Legends",
   "short_name": "Balap Karung",
-  "description": "Game Lomba Balap Karung 17 Agustus dengan 10 Chapter, 70 Level, 14 Karakter, Skin Karung, Bos Hantu & Superhero, dan Musik Kustom.",
+  "description": "Game Lomba Balap Karung 17 Agustus v10.2 dengan 15 Chapter (105 Level), 20 Karakter wajah bervariasi, 10 Skin Karung, Mode Endless, Gacha Peti, Leaderboard Global, Bos dengan Skill Khusus, dan Musik Kustom.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#0f172a",
+  "background_color": "#0b1120",
   "theme_color": "#dc2626",
   "icons": [
     {
