@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Balap Karung 17-an v10.7: Ultimate Legends</title>
+<title>Balap Karung 17-an v10.8: Ultimate Legends</title>
 <script>
 let pendingSwWorker = null;
 if ('serviceWorker' in navigator) {
@@ -560,6 +560,38 @@ if ('serviceWorker' in navigator) {
   .quest-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin: 4px 0; }
   .quest-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #facc15); transition: width 0.25s; }
 
+  .trakteer-btn {
+    background: linear-gradient(135deg, #e11d48, #be123c) !important;
+    border-color: #fda4af !important;
+    color: #fff !important;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .trakteer-btn:hover { filter: brightness(1.12); }
+  .feedback-btn {
+    background: linear-gradient(135deg, #0284c7, #1d4ed8) !important;
+    border-color: #93c5fd !important;
+  }
+  #feedbackModal { z-index: 48; }
+  .fb-list-wrap {
+    max-height: 210px; overflow-y: auto; margin-top: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .fb-item {
+    background: rgba(15,23,42,0.88); border: 1px solid rgba(148,163,184,0.24);
+    border-radius: 10px; padding: 8px 10px; font-size: 11.5px;
+  }
+  .fb-item-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .support-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 11px 14px; margin-bottom: 12px; border-radius: 14px;
+    background: linear-gradient(125deg, rgba(190,18,60,0.42), rgba(15,23,42,0.92));
+    border: 1.5px solid #fb7185;
+  }
+
   /* Gift Inbox Modal (z: 48) */
   #giftModal { z-index: 48; }
   .gift-item {
@@ -819,7 +851,7 @@ if ('serviceWorker' in navigator) {
       <div class="brand-badge">🇮🇩</div>
       <div>
         <h1>BALAP KARUNG 17-AN</h1>
-        <small>v10.7 • ULTIMATE LEGENDS</small>
+        <small>v10.8 • ULTIMATE LEGENDS</small>
       </div>
     </div>
 
@@ -842,6 +874,8 @@ if ('serviceWorker' in navigator) {
         </div>
         <button class="icon-btn admin-btn hidden" id="btnOpenAdmin" title="Panel Admin">👑 Admin</button>
         <button class="icon-btn gift-btn" id="btnOpenGifts" title="Kotak Hadiah Admin">🎁<span class="gift-dot hidden" id="uiGiftDot">0</span></button>
+        <button class="icon-btn feedback-btn" id="btnOpenFeedback" title="Kritik &amp; Saran">💬</button>
+        <a class="icon-btn trakteer-btn" href="https://trakteer.id/laufahrizan_elvaro" target="_blank" rel="noopener noreferrer" title="Dukung Kreator di Trakteer.id">☕ Dukung</a>
         <button class="icon-btn" id="btnTransferHp" title="Pindah HP / Backup">📲</button>
         <button class="icon-btn" id="btnManualSave" title="Simpan ke Cloud">💾</button>
         <button class="icon-btn" id="btnBgmMenu" title="Musik Latar">🎵</button>
@@ -1037,7 +1071,18 @@ if ('serviceWorker' in navigator) {
         </label>
       </div>
 
-      <div class="mode-card" style="background:linear-gradient(125deg,rgba(22,163,74,0.35),rgba(15,23,42,0.9)); border-color:#22c55e; margin-bottom:12px;">
+      <div class="support-strip">
+        <div>
+          <div class="mode-title" style="color:#fda4af;">☕ Dukung Kreator &amp; Kirim Masukan</div>
+          <div class="mode-sub">Suka gamenya? Dukung kreator lewat Trakteer.id atau kirim kritik &amp; saran buat update berikutnya!</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-cyan" id="btnOpenFeedbackTab">💬 Kritik &amp; Saran</button>
+          <a class="btn btn-primary" href="https://trakteer.id/laufahrizan_elvaro" target="_blank" rel="noopener noreferrer" style="text-decoration:none; background:linear-gradient(135deg,#e11d48,#9f1239);">☕ Trakteer.id</a>
+        </div>
+      </div>
+
+            <div class="mode-card" style="background:linear-gradient(125deg,rgba(22,163,74,0.35),rgba(15,23,42,0.9)); border-color:#22c55e; margin-bottom:12px;">
         <div>
           <div class="mode-title" style="color:#4ade80;">🎁 HADIAH LOGIN HARIAN</div>
           <div class="mode-sub" id="dailyLoginDesc">Klaim hadiah koin & XP gratis setiap hari!</div>
@@ -1087,7 +1132,7 @@ if ('serviceWorker' in navigator) {
   <div class="login-layout">
     <!-- Left Hero Showcase -->
     <div class="hero-showcase">
-      <div class="hero-ribbon">🇮🇩 EDISI v10.7 • ULTIMATE LEGENDS</div>
+      <div class="hero-ribbon">🇮🇩 EDISI v10.8 • ULTIMATE LEGENDS</div>
       <div class="hero-title">BALAP KARUNG<br>17-AN</div>
       <p class="hero-sub">
         Lomba karung paling seru & penuh warna! Lompat setinggi mungkin, kalahkan Bos Hantu & Superhero, koleksi 20 karakter wajah unik, dan puncaki Leaderboard Global.
@@ -1193,6 +1238,31 @@ if ('serviceWorker' in navigator) {
       <li><b>Peti Hadiah:</b> Buka peti dengan koin hasil main (gratis tanpa uang asli) untuk hadiah koin, Power-Up, Skin Karung, atau Karakter baru!</li>
     </ul>
     <button class="btn btn-primary" style="width:100%;" id="btnCloseHelp">Mengerti!</button>
+  </div>
+</div>
+
+<!-- FEEDBACK / KRITIK & SARAN MODAL (z: 48) -->
+<div id="feedbackModal" class="overlay hidden">
+  <div class="modal-card">
+    <h2 style="color:var(--gold); margin:0;">💬 Kritik &amp; Saran</h2>
+    <p style="margin-top:4px;">Punya ide karakter, bos, skin baru, atau nemu bug? Tulis di sini biar langsung dibaca oleh kreator game!</p>
+    <label class="field-label">Kategori</label>
+    <select id="fbCategory" class="input" style="padding:8px 10px;">
+      <option value="Saran">💡 Saran Fitur / Ide Baru</option>
+      <option value="Bug">🐛 Lapor Bug / Error</option>
+      <option value="Kritik">📝 Kritik &amp; Masukan</option>
+      <option value="Pujian">⭐ Pujian / Semangat</option>
+    </select>
+    <label class="field-label">Pesanmu <span id="fbCharCount" style="color:var(--muted); font-weight:600;">(0/300)</span></label>
+    <textarea id="fbMessageInput" class="input" maxlength="300" style="min-height:92px; font-family:inherit; font-size:12.5px;" placeholder="Tulis kritik atau saranmu di sini..."></textarea>
+    <div id="fbSubmitStatus" class="status-msg hidden"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap;">
+      <a class="btn btn-primary" href="https://trakteer.id/laufahrizan_elvaro" target="_blank" rel="noopener noreferrer" style="text-decoration:none; background:linear-gradient(135deg,#e11d48,#9f1239); font-size:11.5px;">☕ Dukung di Trakteer</a>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary" id="btnCloseFeedback">Tutup</button>
+        <button class="btn btn-gold" id="btnSendFeedback">📨 Kirim</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1323,6 +1393,15 @@ if ('serviceWorker' in navigator) {
       <button class="btn btn-primary" data-admin-jump="7">Bos Lv.7</button>
     </div>
 
+    <div class="admin-sec-title">💬 Kotak Kritik &amp; Saran Pemain</div>
+    <div class="admin-event-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:11px; color:var(--muted);" id="adminFbCountTxt">Klik muat untuk membaca pesan pemain.</span>
+        <button class="btn btn-cyan" id="btnAdminLoadFeedback" style="padding:5px 10px; font-size:11px;">🔄 Muat Pesan</button>
+      </div>
+      <div id="adminFbList" class="fb-list-wrap"></div>
+    </div>
+
     <div class="admin-sec-title">🧰 Utilitas &amp; Reset</div>
     <div class="admin-grid">
       <button class="btn btn-secondary" id="btnAdminResetCoins">🪙 Reset Koin (200)</button>
@@ -1368,7 +1447,7 @@ if ('serviceWorker' in navigator) {
 <div id="portraitWarning" class="overlay">
   <div style="font-size:52px;">📱🔄</div>
   <h2>Putar Layar ke Landscape</h2>
-  <p style="max-width:300px;">Balap Karung 17-an v10.7 paling seru dimainkan dalam posisi mendatar (landscape).</p>
+  <p style="max-width:300px;">Balap Karung 17-an v10.8 paling seru dimainkan dalam posisi mendatar (landscape).</p>
   <button class="btn btn-gold" id="ignorePortraitBtn">Tetap Main di Portrait</button>
 </div>
 
@@ -2511,6 +2590,92 @@ async function adminSendCoinGift() {
     showAdminMsg('❌ Gagal kirim! Pastikan Rules RTDB untuk node balap_karung_gifts & balap_karung_global_gifts sudah di-Publish.', true);
   } finally {
     if (btn) btn.disabled = false;
+  }
+}
+
+let lastFeedbackSentAt = 0;
+function showFeedbackMsg(msg, isError = false) {
+  const el = document.getElementById('fbSubmitStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isError ? '#fca5a5' : '#86efac';
+  el.classList.remove('hidden');
+}
+
+async function submitPlayerFeedback() {
+  const cat = document.getElementById('fbCategory').value || 'Saran';
+  const msg = (document.getElementById('fbMessageInput').value || '').trim();
+  if (msg.length < 3) {
+    showFeedbackMsg('❌ Pesan terlalu pendek (minimal 3 karakter).', true);
+    return;
+  }
+  const now = Date.now();
+  if (now - lastFeedbackSentAt < 30000) {
+    const wait = Math.ceil((30000 - (now - lastFeedbackSentAt)) / 1000);
+    showFeedbackMsg(`⏳ Tunggu ${wait} detik sebelum mengirim pesan lagi.`, true);
+    return;
+  }
+  const btn = document.getElementById('btnSendFeedback');
+  if (btn) btn.disabled = true;
+  showFeedbackMsg('⏳ Mengirim pesan ke kreator...');
+
+  const fbId = 'fb_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  const payload = {
+    username: (currentUser && currentUser.username) ? currentUser.username : 'Tamu17an',
+    category: cat,
+    message: msg.slice(0, 300),
+    version: 'v10.8',
+    createdAt: now
+  };
+  try {
+    await rtdbFetchJson(`balap_karung_feedback/${encodeURIComponent(fbId)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    lastFeedbackSentAt = now;
+    document.getElementById('fbMessageInput').value = '';
+    document.getElementById('fbCharCount').textContent = '(0/300)';
+    sfx.chest();
+    showFeedbackMsg('✅ Terima kasih! Kritik & saranmu sudah terkirim ke kreator.');
+  } catch (e) {
+    showFeedbackMsg('❌ Gagal mengirim. Cek koneksi atau Rules RTDB node balap_karung_feedback.', true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function adminLoadFeedback() {
+  if (!isAdminActive()) return;
+  const cntEl = document.getElementById('adminFbCountTxt');
+  const listEl = document.getElementById('adminFbList');
+  if (cntEl) cntEl.textContent = '⏳ Memuat pesan pemain...';
+  try {
+    const data = await rtdbFetchJson('balap_karung_feedback');
+    const arr = (data && typeof data === 'object') ? Object.values(data).filter(x => x && x.message) : [];
+    arr.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+    if (cntEl) cntEl.textContent = `📬 ${arr.length} pesan masuk`;
+    if (!arr.length) {
+      if (listEl) listEl.innerHTML = '<div style="font-size:11px; color:var(--muted); text-align:center; padding:10px;">Belum ada kritik &amp; saran masuk.</div>';
+      return;
+    }
+    if (listEl) {
+      listEl.innerHTML = arr.slice(0, 30).map(item => {
+        const dt = item.createdAt ? new Date(item.createdAt).toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+        const catCls = item.category === 'Bug' ? 'red' : (item.category === 'Pujian' ? 'green' : 'cyan');
+        return `
+          <div class="fb-item">
+            <div class="fb-item-head">
+              <div><b style="color:var(--gold);">${escHtml(item.username || 'Pemain')}</b> <span class="badge ${catCls}">${escHtml(item.category || 'Saran')}</span></div>
+              <span style="font-size:9.5px; color:var(--muted);">${escHtml(dt)}</span>
+            </div>
+            <div style="color:#e2e8f0; line-height:1.4; word-break:break-word;">${escHtml(item.message)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+  } catch (e) {
+    if (cntEl) cntEl.textContent = '❌ Gagal memuat pesan (cek Rules balap_karung_feedback).';
   }
 }
 
@@ -4921,6 +5086,7 @@ function bootApp() {
     pendingGifts = [];
     updateGiftBadges();
     document.getElementById('giftModal').classList.add('hidden');
+    document.getElementById('feedbackModal').classList.add('hidden');
     document.getElementById('adminModal').classList.add('hidden');
     document.getElementById('btnOpenAdmin').classList.add('hidden');
     document.getElementById('uiAdminCrown').classList.add('hidden');
@@ -5364,6 +5530,20 @@ function bootApp() {
   document.getElementById('btnOpenGifts').addEventListener('click', openGiftsModal);
   document.getElementById('btnOpenGiftsFromBanner').addEventListener('click', openGiftsModal);
   document.getElementById('btnCloseGifts').addEventListener('click', () => document.getElementById('giftModal').classList.add('hidden'));
+
+  // Feedback Modal listeners
+  const openFeedbackModal = () => {
+    document.getElementById('fbSubmitStatus').classList.add('hidden');
+    document.getElementById('feedbackModal').classList.remove('hidden');
+  };
+  document.getElementById('btnOpenFeedback').addEventListener('click', openFeedbackModal);
+  document.getElementById('btnOpenFeedbackTab').addEventListener('click', openFeedbackModal);
+  document.getElementById('btnCloseFeedback').addEventListener('click', () => document.getElementById('feedbackModal').classList.add('hidden'));
+  document.getElementById('fbMessageInput').addEventListener('input', (e) => {
+    document.getElementById('fbCharCount').textContent = `(${e.target.value.length}/300)`;
+  });
+  document.getElementById('btnSendFeedback').addEventListener('click', submitPlayerFeedback);
+  document.getElementById('btnAdminLoadFeedback').addEventListener('click', adminLoadFeedback);
   document.getElementById('btnRefreshGifts').addEventListener('click', async () => {
     showGiftMsg('⏳ Mengecek hadiah terbaru...');
     await fetchPendingGifts();
