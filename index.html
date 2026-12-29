@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Balap Karung 17-an v10.8: Ultimate Legends</title>
+<title>Balap Karung 17-an v10.9: Ultimate Legends</title>
 <script>
 let pendingSwWorker = null;
 if ('serviceWorker' in navigator) {
@@ -773,6 +773,18 @@ if ('serviceWorker' in navigator) {
   .badge.admin-tag {
     background: linear-gradient(90deg, #facc15, #f97316); color: #0f172a; border: 1px solid #fef08a;
   }
+  /* Promo Studio Floating Bar (z: 62, outside canvas so never recorded!) */
+  #promoStopBar {
+    position: fixed; top: 12px; right: 12px; z-index: 62;
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(15, 23, 42, 0.88); border: 1.5px solid #ef4444;
+    border-radius: 99px; padding: 6px 12px; backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+  .rec-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: #ef4444;
+    animation: pulse 0.6s infinite alternate;
+  }
   @media (orientation: landscape) {
     #portraitWarning { display: none !important; }
   }
@@ -851,7 +863,7 @@ if ('serviceWorker' in navigator) {
       <div class="brand-badge">🇮🇩</div>
       <div>
         <h1>BALAP KARUNG 17-AN</h1>
-        <small>v10.8 • ULTIMATE LEGENDS</small>
+        <small>v10.9 • ULTIMATE LEGENDS</small>
       </div>
     </div>
 
@@ -1132,7 +1144,7 @@ if ('serviceWorker' in navigator) {
   <div class="login-layout">
     <!-- Left Hero Showcase -->
     <div class="hero-showcase">
-      <div class="hero-ribbon">🇮🇩 EDISI v10.8 • ULTIMATE LEGENDS</div>
+      <div class="hero-ribbon">🇮🇩 EDISI v10.9 • ULTIMATE LEGENDS</div>
       <div class="hero-title">BALAP KARUNG<br>17-AN</div>
       <p class="hero-sub">
         Lomba karung paling seru & penuh warna! Lompat setinggi mungkin, kalahkan Bos Hantu & Superhero, koleksi 20 karakter wajah unik, dan puncaki Leaderboard Global.
@@ -1385,6 +1397,27 @@ if ('serviceWorker' in navigator) {
       <button class="btn btn-purple" id="btnAdminUnlockAchs">🏅 Buka Semua Gelar</button>
     </div>
 
+    <div class="admin-sec-title">🎬 Studio Video Promo (Auto-Main &amp; Rekam)</div>
+    <div class="admin-event-box">
+      <p style="font-size:11px; color:#cbd5e1; margin-bottom:7px;">
+        Pilih template promo di bawah: game otomatis main sendiri (Bot), ganti arena bos, tampilkan teks sinematik di layar, &amp; rekam video bersih tanpa tombol HUD!
+      </p>
+      <div class="admin-jump-row" style="margin-bottom:7px;">
+        <select id="adminPromoTemplate" class="input" style="flex:1; min-width:160px; margin-top:0; padding:6px 10px; font-size:12px;">
+          <option value="twist">1. Ekspektasi vs Realitas (~18 dtk)</option>
+          <option value="bossrush">2. Boss Rush 4 Bos Unik (~16 dtk)</option>
+          <option value="cyber">3. Klip Cepat Boss Cyber X (~12 dtk)</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnAdminStartPromoRec" style="flex:1;">🔴 Rekam Video Promo</button>
+        <button class="btn btn-cyan" id="btnAdminStartPromoPreview" style="flex:1;">▶️ Preview Tanpa Rekam</button>
+      </div>
+      <div id="promoStudioNote" style="font-size:10.5px; color:var(--muted); margin-top:6px;">
+        💡 Video otomatis terunduh (.webm). Jika browser HP tidak mendukung rekam otomatis, pakai <b>Preview</b> lalu rekam pakai perekam layar HP!
+      </div>
+    </div>
+
     <div class="admin-sec-title">🚀 Tes Cepat Arena &amp; Bos</div>
     <div class="admin-jump-row">
       <select id="adminChSelect" class="input" style="flex:1; min-width:160px; margin-top:0; padding:7px 10px;"></select>
@@ -1437,6 +1470,13 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
+<!-- PROMO STUDIO FLOATING BAR (z: 62) -->
+<div id="promoStopBar" class="hidden">
+  <span class="rec-dot" id="promoRecDot"></span>
+  <span id="promoBarLabel" style="font-size:11.5px; font-weight:900; color:#fff;">REC PROMO • 0s</span>
+  <button class="btn btn-secondary" id="btnStopPromo" style="padding:4px 10px; font-size:11px;">⏹️ Stop</button>
+</div>
+
 <!-- AUTO UPDATE TOAST (z: 65) -->
 <div id="updateToast" class="hidden">
   <span style="font-size:12.5px; font-weight:800; color:#fff;">✨ Update Baru Tersedia!</span>
@@ -1447,7 +1487,7 @@ if ('serviceWorker' in navigator) {
 <div id="portraitWarning" class="overlay">
   <div style="font-size:52px;">📱🔄</div>
   <h2>Putar Layar ke Landscape</h2>
-  <p style="max-width:300px;">Balap Karung 17-an v10.8 paling seru dimainkan dalam posisi mendatar (landscape).</p>
+  <p style="max-width:300px;">Balap Karung 17-an v10.9 paling seru dimainkan dalam posisi mendatar (landscape).</p>
   <button class="btn btn-gold" id="ignorePortraitBtn">Tetap Main di Portrait</button>
 </div>
 
@@ -1726,6 +1766,8 @@ function getRtdbUrl() {
 
 // ==================== AUDIO & PROCEDURAL BGM ====================
 let audioCtx = null;
+let audioRecDest = null;
+function getAudioRecDest() { if (!audioCtx) return null; if (!audioRecDest && audioCtx.createMediaStreamDestination) { try { audioRecDest = audioCtx.createMediaStreamDestination(); } catch (e) {} } return audioRecDest; }
 function beep(freq, dur = 0.09, type = 'sine', vol = 0.13) {
   if (muted) return;
   try {
@@ -1736,7 +1778,7 @@ function beep(freq, dur = 0.09, type = 'sine', vol = 0.13) {
     o.type = type; o.frequency.value = freq;
     g.gain.setValueAtTime(vol, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    o.connect(g); g.connect(audioCtx.destination);
+    o.connect(g); g.connect(audioCtx.destination); if (audioRecDest) { try { g.connect(audioRecDest); } catch (e) {} }
     o.start(); o.stop(audioCtx.currentTime + dur);
   } catch (e) {}
 }
@@ -1785,7 +1827,7 @@ function playBgmNote(freq, dur, type, vol) {
     o.type = type; o.frequency.value = freq;
     g.gain.setValueAtTime(vol, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    o.connect(g); g.connect(audioCtx.destination);
+    o.connect(g); g.connect(audioCtx.destination); if (audioRecDest) { try { g.connect(audioRecDest); } catch (e) {} }
     o.start(); o.stop(audioCtx.currentTime + dur);
   } catch (e) {}
 }
@@ -3976,9 +4018,231 @@ function castBossSkill(boss) {
   }
 }
 
+// ==================== PROMO STUDIO ENGINE (ADMIN v10.9) ====================
+const PROMO_TEMPLATES = {
+  twist: {
+    name: 'Ekspektasi vs Realitas',
+    scenes: [
+      { ch: 1,  num: 1, dur: 4.5, bgm: 'gamelan', rage: false, topTag: 'BALAP KARUNG 17-AN', text: 'Ah, paling cuma lomba karung biasa di kampung...' },
+      { ch: 5,  num: 7, dur: 4.5, bgm: 'boss',    rage: true,  topTag: '5 MENIT KEMUDIAN',    text: 'LAH?! KOK ADA RAJA POCONG?! 👻' },
+      { ch: 14, num: 7, dur: 4.5, bgm: 'final',   rage: true,  topTag: 'BOSS CYBER X',        text: 'SAMPAI ADA BOS NEMBAK LASER?! 🔫⚡' },
+      { ch: 15, num: 7, dur: 4.5, bgm: 'final',   rage: true,  topTag: '105 LEVEL • 30 BOS',  text: 'MAIN GRATIS DI BROWSER — LINK DI BIO! 🇮🇩' }
+    ]
+  },
+  bossrush: {
+    name: 'Boss Rush 4 Bos Unik',
+    scenes: [
+      { ch: 5,  num: 7, dur: 4.0, bgm: 'spooky',  rage: true,  topTag: 'BOS #1 • CH.5',       text: 'RAJA POCONG — KABUT HANTU! 👻' },
+      { ch: 8,  num: 7, dur: 4.0, bgm: 'boss',    rage: true,  topTag: 'BOS #2 • CH.8',       text: 'RAJA MAGMA — BOM KARUNG! 🌋💣' },
+      { ch: 11, num: 3, dur: 4.0, bgm: 'beach',   rage: true,  topTag: 'BOS #3 • CH.11',      text: 'BAJAK LAUT — OMBAK PASANG! 🌊' },
+      { ch: 14, num: 7, dur: 4.0, bgm: 'final',   rage: true,  topTag: '30 BOS UNIK!',        text: 'BERANI KALAHIN SEMUANYA? LINK DI BIO! 🏆' }
+    ]
+  },
+  cyber: {
+    name: 'Klip Cepat Boss Cyber X',
+    scenes: [
+      { ch: 14, num: 7, dur: 6.0, bgm: 'cyber',   rage: false, topTag: 'BALAP KARUNG 17-AN',  text: 'Lomba 17-an tapi lawannya nembak LASER?! 🤖🔫' },
+      { ch: 14, num: 7, dur: 6.0, bgm: 'final',   rage: true,  topTag: 'GRATIS DI BROWSER',   text: 'Ada Mode Endless & Leaderboard! Link di bio! 🔥' }
+    ]
+  }
+};
+
+let promoState = null; // { key, scenes, idx, sceneTime, totalTime, totalDur, recorder, chunks, recording, prevGod, prevBgmChoice }
+
+function runPromoBot(dt) {
+  if (!race || !promoState) return;
+  const p = race.racers[0];
+  // Auto-dodge obstacle, warning, or projectile ahead in current lane
+  const dangerInLane = (lane) => {
+    const ob = race.obstacles.find(o => !o.hit && o.lane === lane && o.x > p.x - 10 && o.x < p.x + 175);
+    const wr = race.warnings.find(w => w.lane === lane && (w.kind === 'laser' || (w.x > p.x - 40 && w.x < p.x + 170)));
+    const pr = race.projectiles.find(q => !q.hit && q.lane === lane && q.x > p.x - 10 && q.x < p.x + 220);
+    return Boolean(ob || wr || pr);
+  };
+  if (dangerInLane(p.lane)) {
+    const safe = [0, 1, 2].filter(l => !dangerInLane(l));
+    if (safe.length) p.lane = safe[0];
+  }
+  // Auto jump / perfect hop
+  if (p.z <= 2 && p.stun <= 0) {
+    if (p.lastLandTime < 0 || (race.time - p.lastLandTime) > 0.06) {
+      playerJump();
+    }
+  }
+}
+
+function loadPromoScene(idx) {
+  if (!promoState) return;
+  const sc = promoState.scenes[idx];
+  if (!sc) { stopPromoMode(true); return; }
+  promoState.idx = idx;
+  promoState.sceneTime = 0;
+
+  const lv = LEVELS.find(l => l.ch === sc.ch && l.num === sc.num) || LEVELS[0];
+  bgmChoice = sc.bgm || 'auto';
+  startRace(lv);
+  // Hide HUD completely for clean promo video!
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('promoStopBar').classList.remove('hidden');
+
+  if (race) {
+    const boss = race.racers.find(r => r.isBoss);
+    if (boss) {
+      boss.x = 120; // put boss slightly ahead so it's visible immediately!
+      boss.throwTimer = 1.0; // trigger boss skill fast for exciting clip
+      if (sc.rage) boss.rage = true;
+    }
+    const p = race.racers[0];
+    p.turbo = 1.8;
+  }
+}
+
+function startPromoMode(templateKey, recordVideo) {
+  if (!isAdminActive()) return;
+  const tpl = PROMO_TEMPLATES[templateKey] || PROMO_TEMPLATES.twist;
+  document.getElementById('adminModal').classList.add('hidden');
+
+  const prevGod = adminGodMode;
+  const prevBgmChoice = bgmChoice;
+  adminGodMode = true;
+
+  const totalDur = tpl.scenes.reduce((a, s) => a + s.dur, 0);
+  promoState = {
+    key: templateKey,
+    scenes: tpl.scenes,
+    idx: 0,
+    sceneTime: 0,
+    totalTime: 0,
+    totalDur,
+    recorder: null,
+    chunks: [],
+    recording: false,
+    prevGod,
+    prevBgmChoice
+  };
+
+  // Start MediaRecorder if requested & supported
+  if (recordVideo && typeof MediaRecorder !== 'undefined' && canvas.captureStream) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const videoStream = canvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks()];
+      const aDest = getAudioRecDest();
+      if (aDest && aDest.stream) {
+        aDest.stream.getAudioTracks().forEach(t => tracks.push(t));
+      }
+      const combined = new MediaStream(tracks);
+      const mimeOpts = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+      const mimeType = mimeOpts.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+      const rec = mimeType ? new MediaRecorder(combined, { mimeType }) : new MediaRecorder(combined);
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) promoState && promoState.chunks.push(ev.data); };
+      rec.onstop = () => {
+        if (!promoState || !promoState.chunks.length) return;
+        const blob = new Blob(promoState.chunks, { type: mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `promo-balap-karung-${templateKey}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      };
+      rec.start(250);
+      promoState.recorder = rec;
+      promoState.recording = true;
+    } catch (e) {
+      promoState.recording = false;
+    }
+  }
+
+  document.getElementById('promoRecDot').style.background = promoState.recording ? '#ef4444' : '#38bdf8';
+  loadPromoScene(0);
+}
+
+function stopPromoMode(finishedNaturally = false) {
+  if (!promoState) return;
+  const st = promoState;
+  const wasRec = st.recording;
+  if (st.recorder && st.recorder.state !== 'inactive') {
+    try { st.recorder.stop(); } catch (e) {}
+  }
+  adminGodMode = st.prevGod;
+  bgmChoice = st.prevBgmChoice;
+  promoState = null;
+
+  document.getElementById('promoStopBar').classList.add('hidden');
+  stopRaceLoop(); race = null;
+  document.getElementById('resultModal').classList.add('hidden');
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('menuScreen').classList.remove('hidden');
+  setBgmMode('menu');
+  refreshMenu();
+
+  if (finishedNaturally) {
+    document.getElementById('adminModal').classList.remove('hidden');
+    showAdminMsg(wasRec
+      ? '🎬 Video promo selesai direkam & otomatis terunduh (.webm)!'
+      : '▶️ Preview promo selesai! Kamu bisa rekam pakai tombol 🔴 Rekam atau perekam layar HP.');
+  }
+}
+
+function drawPromoOverlay(W, H) {
+  if (!promoState) return;
+  const sc = promoState.scenes[promoState.idx];
+  if (!sc) return;
+
+  ctx.save();
+  // Subtle cinematic top & bottom vignette bars
+  const topG = ctx.createLinearGradient(0, 0, 0, 74);
+  topG.addColorStop(0, 'rgba(7,11,20,0.78)'); topG.addColorStop(1, 'rgba(7,11,20,0)');
+  ctx.fillStyle = topG; ctx.fillRect(0, 0, W, 74);
+
+  const botG = ctx.createLinearGradient(0, H - 96, 0, H);
+  botG.addColorStop(0, 'rgba(7,11,20,0)'); botG.addColorStop(1, 'rgba(7,11,20,0.86)');
+  ctx.fillStyle = botG; ctx.fillRect(0, H - 96, W, 96);
+
+  // Top badge pill
+  ctx.font = '900 13px sans-serif';
+  const tw = ctx.measureText(sc.topTag).width + 26;
+  ctx.fillStyle = 'rgba(220,38,38,0.92)';
+  ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(W / 2 - tw / 2, 16, tw, 28, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+  ctx.fillText(sc.topTag, W / 2, 35);
+
+  // Big bold subtitle at bottom
+  const fontSize = Math.max(16, Math.min(25, Math.floor(W * 0.032)));
+  ctx.font = `900 ${fontSize}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 6;
+  ctx.strokeText(sc.text, W / 2, H - 34);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillText(sc.text, W / 2, H - 34);
+
+  // Small watermark corner
+  ctx.font = '800 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  ctx.fillText('🇮🇩 Balap Karung 17-an', 14, H - 12);
+  ctx.restore();
+}
+
 function updateRace(dt) {
   race.time += dt;
   const p = race.racers[0];
+  if (promoState) {
+    promoState.sceneTime += dt;
+    promoState.totalTime += dt;
+    const lbl = document.getElementById('promoBarLabel');
+    if (lbl) lbl.textContent = `${promoState.recording ? 'REC' : 'PREVIEW'} • ${promoState.totalTime.toFixed(1)}s / ${promoState.totalDur.toFixed(0)}s`;
+    runPromoBot(dt);
+    const curSc = promoState.scenes[promoState.idx];
+    if (curSc && promoState.sceneTime >= curSc.dur) {
+      loadPromoScene(promoState.idx + 1);
+      return;
+    }
+  }
 
   if (race.mode === 'timeattack' && race.time >= race.timeLimit) {
     finishRace(); return;
@@ -4757,6 +5021,8 @@ function drawRace() {
     ctx.fillText(pop.text, sx, sy);
     ctx.globalAlpha = 1;
   }
+
+  if (promoState) drawPromoOverlay(W, H);
 
   // HUD Updates
   const distM = Math.floor(p.x / race.pxPerMeter);
@@ -5544,6 +5810,17 @@ function bootApp() {
   });
   document.getElementById('btnSendFeedback').addEventListener('click', submitPlayerFeedback);
   document.getElementById('btnAdminLoadFeedback').addEventListener('click', adminLoadFeedback);
+
+  // Promo Studio listeners (Admin v10.9)
+  document.getElementById('btnAdminStartPromoRec').addEventListener('click', () => {
+    const k = document.getElementById('adminPromoTemplate').value || 'twist';
+    startPromoMode(k, true);
+  });
+  document.getElementById('btnAdminStartPromoPreview').addEventListener('click', () => {
+    const k = document.getElementById('adminPromoTemplate').value || 'twist';
+    startPromoMode(k, false);
+  });
+  document.getElementById('btnStopPromo').addEventListener('click', () => stopPromoMode(false));
   document.getElementById('btnRefreshGifts').addEventListener('click', async () => {
     showGiftMsg('⏳ Mengecek hadiah terbaru...');
     await fetchPendingGifts();
