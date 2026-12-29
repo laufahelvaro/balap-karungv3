@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Balap Karung 17-an v10.3: Ultimate Legends</title>
+<title>Balap Karung 17-an v10.7: Ultimate Legends</title>
 <script>
 let pendingSwWorker = null;
 if ('serviceWorker' in navigator) {
@@ -212,83 +212,205 @@ if ('serviceWorker' in navigator) {
   }
   .jump-btn:active { transform: scale(0.91); }
 
-  /* ==================== MAIN MENU (z: 20) ==================== */
+  /* ==================== MAIN MENU (z: 20) — v10.5 GLOW-UP ==================== */
+  @keyframes bgDrift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes glowPulseGold {
+    0%, 100% { box-shadow: 0 0 14px rgba(250,204,21,0.28); }
+    50% { box-shadow: 0 0 26px rgba(250,204,21,0.62); }
+  }
+  @keyframes badgeBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.16); }
+  }
   #menuScreen {
     position: fixed; inset: 0; z-index: 20;
-    background: radial-gradient(circle at 12% 10%, rgba(220,38,38,0.34), transparent 45%),
-                radial-gradient(circle at 88% 85%, rgba(56,189,248,0.22), transparent 45%),
-                linear-gradient(145deg, #070b14 0%, #111827 52%, #290a14 100%);
+    background:
+      radial-gradient(circle at 10% 8%, rgba(239,68,68,0.42), transparent 40%),
+      radial-gradient(circle at 90% 12%, rgba(250,204,21,0.22), transparent 36%),
+      radial-gradient(circle at 82% 88%, rgba(56,189,248,0.28), transparent 42%),
+      radial-gradient(circle at 20% 85%, rgba(168,85,247,0.26), transparent 40%),
+      linear-gradient(135deg, #060a14 0%, #0f172a 45%, #2a0a16 100%);
+    background-size: 140% 140%;
+    animation: bgDrift 18s ease infinite;
     display: flex; flex-direction: column;
+    overflow: hidden;
   }
+  #menuScreen::before {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      repeating-linear-gradient(-35deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 18px, transparent 18px, transparent 48px);
+  }
+  #menuScreen > * { position: relative; z-index: 1; }
+
   .menu-header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 8px 14px;
-    background: rgba(10, 15, 29, 0.88);
-    border-bottom: 1px solid rgba(250, 204, 21, 0.22);
-    gap: 8px; flex-wrap: wrap; backdrop-filter: blur(10px);
+    background: linear-gradient(180deg, rgba(11,17,32,0.94), rgba(15,23,42,0.86));
+    border-bottom: 1.5px solid rgba(250, 204, 21, 0.3);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.42);
+    gap: 8px; flex-wrap: wrap; backdrop-filter: blur(12px);
   }
-  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
   .brand-badge {
-    width: 38px; height: 38px; border-radius: 11px;
-    background: linear-gradient(180deg, #dc2626 50%, #fff 50%);
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(180deg, #ef4444 50%, #ffffff 50%);
     border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center;
-    font-size: 18px; box-shadow: 0 0 16px rgba(250,204,21,0.32);
+    font-size: 19px; animation: glowPulseGold 3s ease-in-out infinite;
   }
   .brand h1 {
-    font-size: 15px; font-weight: 900; line-height: 1.05; letter-spacing: 0.4px;
-    background: linear-gradient(90deg, #fff, #fef08a); -webkit-background-clip: text; color: transparent;
+    font-size: 15.5px; font-weight: 900; line-height: 1.05; letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #fef08a 60%, #fbbf24 100%);
+    -webkit-background-clip: text; color: transparent;
   }
-  .brand small { font-size: 10px; color: var(--gold); font-weight: 800; letter-spacing: 0.6px; }
+  .brand small { font-size: 9.5px; color: #fde047; font-weight: 900; letter-spacing: 0.8px; }
   .stats-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .pill {
-    background: rgba(30,41,59,0.92); border: 1px solid var(--border);
+    background: linear-gradient(145deg, rgba(30,41,59,0.94), rgba(15,23,42,0.92));
+    border: 1px solid rgba(255,255,255,0.18);
     border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 800;
     display: flex; align-items: center; gap: 5px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
   }
-  .pill.gold { border-color: rgba(250,204,21,0.55); color: var(--gold); background: rgba(120,53,15,0.28); }
-  .pill.cp { border-color: rgba(56,189,248,0.55); color: #7dd3fc; background: rgba(12,74,110,0.28); }
+  .pill.gold { border-color: rgba(250,204,21,0.65); color: #fde047; background: linear-gradient(135deg, rgba(161,98,7,0.42), rgba(30,41,59,0.92)); }
+  .pill.cp { border-color: rgba(56,189,248,0.6); color: #7dd3fc; background: linear-gradient(135deg, rgba(12,74,110,0.45), rgba(30,41,59,0.92)); }
+  .pill.lv-pill { flex-direction: column; align-items: flex-start; gap: 2px; padding: 3px 10px; border-radius: 12px; border-color: rgba(192,132,252,0.48); background: linear-gradient(135deg, rgba(88,28,135,0.34), rgba(30,41,59,0.92)); }
+  .xp-mini-track { width: 72px; height: 4px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
+  .xp-mini-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #c084fc, #facc15); transition: width 0.3s ease; }
+
   .user-pill {
     display: flex; align-items: center; gap: 6px;
-    background: rgba(30,41,59,0.95); border: 1px solid rgba(255,255,255,0.16);
-    border-radius: 99px; padding: 3px 7px 3px 4px; font-size: 11px;
+    background: linear-gradient(145deg, rgba(30,41,59,0.96), rgba(15,23,42,0.95));
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 99px; padding: 3px 8px 3px 4px; font-size: 11px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
   }
   .user-avatar {
-    width: 28px; height: 28px; border-radius: 50%; background: var(--red);
-    border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%; background: var(--red);
+    border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center;
     overflow: hidden; flex-shrink: 0;
   }
   .user-avatar canvas { width: 100%; height: 100%; display: block; }
-  .title-tag { font-size: 9px; color: #c084fc; font-weight: 800; }
+  .title-tag { font-size: 9px; color: #d8b4fe; font-weight: 800; }
   .icon-btn {
-    background: rgba(51,65,85,0.92); border: 1px solid rgba(255,255,255,0.18);
-    color: #fff; border-radius: 8px; padding: 4px 7px; font-size: 11px;
-    cursor: pointer; font-weight: 800; transition: all 0.12s;
+    position: relative;
+    background: rgba(51,65,85,0.92); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; border-radius: 9px; padding: 4px 7px; font-size: 11px;
+    cursor: pointer; font-weight: 800; transition: all 0.14s;
   }
-  .icon-btn:hover { background: rgba(71,85,105,0.98); border-color: rgba(250,204,21,0.5); }
-  .icon-btn.danger { background: rgba(153,27,27,0.88); }
+  .icon-btn:hover { background: rgba(71,85,105,0.98); border-color: rgba(250,204,21,0.6); transform: translateY(-1px); }
+  .icon-btn.danger { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
   .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .gift-btn {
+    background: linear-gradient(135deg, #ec4899, #9333ea) !important;
+    border-color: #fbcfe8 !important;
+  }
+  .gift-dot {
+    position: absolute; top: -5px; right: -5px;
+    min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: 99px; background: #ef4444; color: #fff;
+    font-size: 9px; font-weight: 900; border: 1.5px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    animation: badgeBounce 1.1s infinite;
+  }
 
+  /* Live Event Banner Strip (2x XP / 2x Koin) */
+  .event-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+    padding: 5px 12px;
+    background: linear-gradient(90deg, #7c2d12, #b45309, #1d4ed8, #6b21a8, #7c2d12);
+    background-size: 300% 100%;
+    animation: shimmer 7s linear infinite;
+    border-bottom: 1px solid rgba(254,240,138,0.6);
+    font-size: 11px; font-weight: 900; color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  }
+  .ev-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(7,11,20,0.58); border: 1.5px solid #fef08a;
+    border-radius: 99px; padding: 2px 10px;
+  }
+  .ev-chip.xp { border-color: #67e8f9; color: #a5f3fc; }
+  .ev-chip.coin { border-color: #fde047; color: #fef08a; }
+
+  /* Modern Floating Pill Tabs */
   .tabs {
-    display: flex; gap: 5px; padding: 8px 12px 0; overflow-x: auto;
+    display: flex; gap: 6px; padding: 8px 14px; overflow-x: auto;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    background: rgba(7,11,20,0.42);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tab-btn {
-    flex: 0 0 auto; padding: 8px 13px; border-radius: 12px 12px 0 0;
-    border: 1px solid var(--border); border-bottom: none;
-    background: rgba(30,41,59,0.55); color: var(--muted);
-    font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap;
-    transition: all 0.15s;
+    flex: 0 0 auto; padding: 7px 14px; border-radius: 99px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(30,41,59,0.68); color: #cbd5e1;
+    font-weight: 800; font-size: 11.5px; cursor: pointer; white-space: nowrap;
+    transition: all 0.16s ease;
   }
+  .tab-btn:hover { color: #fff; border-color: rgba(250,204,21,0.5); background: rgba(51,65,85,0.85); }
   .tab-btn.active {
-    background: linear-gradient(180deg, rgba(220,38,38,0.28), rgba(30,41,59,0.98));
-    color: #fff; border-color: var(--gold);
-    box-shadow: 0 -2px 12px rgba(250,204,21,0.18);
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 52%, #b91c1c 100%);
+    color: #fff; border-color: #fde047;
+    box-shadow: 0 4px 16px rgba(239,68,68,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+    transform: translateY(-1px);
   }
 
   .menu-body {
-    flex: 1; overflow-y: auto; padding: 12px 14px 24px;
-    background: rgba(10,15,29,0.62); border-top: 1px solid rgba(250,204,21,0.25);
+    flex: 1; overflow-y: auto; padding: 12px 14px 28px;
+    background: rgba(7,11,20,0.38);
+  }
+
+  /* Champion Hero Strip inside Menu */
+  .menu-hero-card {
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 12px 16px; margin-bottom: 12px; border-radius: 18px;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(250,204,21,0.22), transparent 45%),
+      linear-gradient(125deg, rgba(185,28,28,0.46) 0%, rgba(15,23,42,0.92) 55%, rgba(88,28,135,0.42) 100%);
+    border: 1.5px solid rgba(250,204,21,0.48);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.38);
+  }
+  .menu-hero-left { display: flex; align-items: center; gap: 12px; min-width: 220px; flex: 1; }
+  .menu-hero-pedestal {
+    width: 66px; height: 66px; border-radius: 18px; flex-shrink: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(254,240,138,0.35), rgba(15,23,42,0.95));
+    border: 2px solid #facc15; overflow: hidden;
+    box-shadow: 0 0 18px rgba(250,204,21,0.3);
+    animation: floatY 3s ease-in-out infinite;
+  }
+  .menu-hero-pedestal canvas { width: 100%; height: 100%; display: block; }
+  .menu-hero-info h2 { font-size: 16px; font-weight: 900; color: #fff; line-height: 1.15; }
+  .menu-hero-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 10.5px; font-weight: 800; color: #e2e8f0; }
+  .menu-hero-prog {
+    display: flex; align-items: center; gap: 8px; margin-top: 6px; max-width: 290px;
+    font-size: 10px; font-weight: 800; color: #fde047;
+  }
+  .menu-hero-prog-track { flex: 1; height: 7px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); }
+  .menu-hero-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #facc15, #f97316); transition: width 0.3s; }
+  .menu-hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn-play-now {
+    padding: 11px 20px !important; font-size: 13px !important; border-radius: 13px !important;
+    background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #ea580c 100%) !important;
+    color: #0f172a !important; font-weight: 900 !important;
+    border: 1.5px solid #fef9c3 !important;
+    box-shadow: 0 6px 22px rgba(245,158,11,0.48) !important;
+    animation: glowPulseGold 2.6s ease-in-out infinite;
+  }
+
+  /* Gift Pending Strip inside Menu */
+  .gift-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 9px 14px; margin-bottom: 12px; border-radius: 14px;
+    background: linear-gradient(90deg, rgba(168,85,247,0.45), rgba(236,72,153,0.42));
+    border: 1.5px solid #f9a8d4;
+    box-shadow: 0 6px 18px rgba(168,85,247,0.28);
+    animation: popIn 0.3s ease;
   }
 
   /* Mode Cards Row */
@@ -298,46 +420,59 @@ if ('serviceWorker' in navigator) {
   }
   .mode-card {
     position: relative; overflow: hidden;
-    border-radius: 14px; padding: 11px 14px;
-    border: 1.5px solid rgba(255,255,255,0.18);
+    border-radius: 16px; padding: 12px 14px;
+    border: 1.5px solid rgba(255,255,255,0.2);
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.34);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
-  .mode-card.tut { background: linear-gradient(125deg, rgba(185,28,28,0.42), rgba(234,179,8,0.22)); border-color: var(--gold); }
-  .mode-card.endless { background: linear-gradient(125deg, rgba(124,58,237,0.42), rgba(236,72,153,0.22)); border-color: #c084fc; }
-  .mode-card.timeatk { background: linear-gradient(125deg, rgba(2,132,199,0.42), rgba(34,197,94,0.22)); border-color: #38bdf8; }
-  .mode-title { font-weight: 900; font-size: 13px; color: #fff; }
-  .mode-sub { font-size: 11px; color: #e2e8f0; margin-top: 2px; line-height: 1.3; }
+  .mode-card::after {
+    content: attr(data-wm);
+    position: absolute; right: 64px; bottom: -10px;
+    font-size: 56px; opacity: 0.12; pointer-events: none; transform: rotate(-10deg);
+  }
+  .mode-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,0.42); }
+  .mode-card.tut { background: linear-gradient(125deg, rgba(185,28,28,0.52), rgba(234,179,8,0.28)); border-color: #fde047; }
+  .mode-card.endless { background: linear-gradient(125deg, rgba(124,58,237,0.52), rgba(236,72,153,0.3)); border-color: #d8b4fe; }
+  .mode-card.timeatk { background: linear-gradient(125deg, rgba(2,132,199,0.52), rgba(34,197,94,0.28)); border-color: #7dd3fc; }
+  .mode-title { font-weight: 900; font-size: 13px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+  .mode-sub { font-size: 11px; color: #f1f5f9; margin-top: 2px; line-height: 1.32; }
 
   .chapter-bar {
     display: flex; gap: 6px; margin-bottom: 12px; align-items: center;
-    overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch;
+    overflow-x: auto; padding: 2px 0 8px; -webkit-overflow-scrolling: touch;
   }
   .ch-btn {
-    flex: 0 0 auto; padding: 7px 12px; border-radius: 10px;
-    border: 1px solid var(--border); background: rgba(30,41,59,0.88);
-    color: var(--muted); font-weight: 800; font-size: 12px; cursor: pointer;
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 12px; border-radius: 99px;
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(30,41,59,0.88);
+    color: #cbd5e1; font-weight: 800; font-size: 11.5px; cursor: pointer;
     white-space: nowrap; transition: all 0.14s;
   }
-  .ch-btn:hover { color: #fff; border-color: rgba(250,204,21,0.45); }
+  .ch-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.65); }
+  .ch-btn:hover { color: #fff; border-color: rgba(250,204,21,0.55); transform: translateY(-1px); }
   .ch-btn.active {
     background: linear-gradient(135deg, #ef4444, #b91c1c);
     color: #fff; border-color: var(--gold);
-    box-shadow: 0 0 12px rgba(239,68,68,0.4);
+    box-shadow: 0 0 14px rgba(239,68,68,0.48);
   }
-  .ch-btn.new-ch::after { content: ' BARU'; font-size: 8px; color: var(--gold); font-weight: 900; }
+  .ch-btn.new-ch::after { content: ' BARU'; font-size: 8px; color: #fde047; font-weight: 900; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 11px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 11px; }
   .card {
-    background: linear-gradient(160deg, rgba(30,41,59,0.92), rgba(15,23,42,0.92));
-    border: 1px solid rgba(255,255,255,0.14); border-radius: 15px; padding: 11px;
+    background: linear-gradient(160deg, rgba(30,41,59,0.92), rgba(11,17,32,0.94));
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 12px;
     display: flex; flex-direction: column; gap: 7px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.28); transition: transform 0.15s, border-color 0.15s;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3); transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
   }
-  .card:hover { transform: translateY(-2px); border-color: rgba(250,204,21,0.38); }
-  .card.boss { border-color: rgba(192,132,252,0.65); background: linear-gradient(155deg, rgba(88,28,135,0.58), rgba(15,23,42,0.96)); }
-  .card.locked { opacity: 0.54; }
-  .card.selected { border: 2px solid var(--gold); box-shadow: 0 0 16px rgba(250,204,21,0.24); }
+  .card:hover { transform: translateY(-2px); border-color: rgba(250,204,21,0.48); box-shadow: 0 12px 24px rgba(0,0,0,0.42); }
+  .card.boss { border-color: rgba(216,180,254,0.72); background: linear-gradient(155deg, rgba(88,28,135,0.66), rgba(15,23,42,0.96)); }
+  .card.locked { opacity: 0.56; }
+  .card.selected { border: 2px solid var(--gold); box-shadow: 0 0 18px rgba(250,204,21,0.28); }
+  .card.rarity-rare { border-color: rgba(56,189,248,0.42); }
+  .card.rarity-epic { border-color: rgba(168,85,247,0.52); background: linear-gradient(160deg, rgba(59,7,100,0.38), rgba(15,23,42,0.94)); }
+  .card.rarity-legend { border-color: rgba(250,204,21,0.65); background: linear-gradient(160deg, rgba(113,63,18,0.38), rgba(15,23,42,0.95)); box-shadow: 0 8px 22px rgba(250,204,21,0.12); }
+
   .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .badge { font-size: 9.5px; font-weight: 900; padding: 2px 7px; border-radius: 99px; letter-spacing: 0.2px; }
   .badge.green { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid #22c55e; }
@@ -349,14 +484,14 @@ if ('serviceWorker' in navigator) {
 
   .char-portrait {
     width: 58px; height: 58px; border-radius: 14px;
-    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.18), rgba(15,23,42,0.9));
-    border: 2px solid rgba(255,255,255,0.22);
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.2), rgba(15,23,42,0.92));
+    border: 2px solid rgba(255,255,255,0.24);
     overflow: hidden; flex-shrink: 0;
   }
   .char-portrait canvas { width: 100%; height: 100%; display: block; }
   .skin-preview {
     width: 48px; height: 48px; border-radius: 12px;
-    background: rgba(15,23,42,0.85); border: 1.5px solid rgba(255,255,255,0.2);
+    background: rgba(15,23,42,0.85); border: 1.5px solid rgba(255,255,255,0.24);
     overflow: hidden; flex-shrink: 0;
   }
   .skin-preview canvas { width: 100%; height: 100%; display: block; }
@@ -383,8 +518,8 @@ if ('serviceWorker' in navigator) {
 
   /* Chest / Peti Hadiah */
   .chest-stage {
-    background: radial-gradient(circle at center, rgba(250,204,21,0.18), rgba(15,23,42,0.88) 70%);
-    border: 2px solid rgba(250,204,21,0.45); border-radius: 18px; padding: 16px;
+    background: radial-gradient(circle at center, rgba(250,204,21,0.22), rgba(15,23,42,0.9) 70%);
+    border: 2px solid rgba(250,204,21,0.52); border-radius: 18px; padding: 16px;
     text-align: center; margin-bottom: 14px;
   }
   .chest-icon { font-size: 56px; display: inline-block; animation: floatY 2.4s ease-in-out infinite; }
@@ -405,9 +540,9 @@ if ('serviceWorker' in navigator) {
     background: rgba(30,41,59,0.88); border: 1px solid rgba(255,255,255,0.14);
     border-radius: 13px;
   }
-  .lb-row.top1 { border-color: #facc15; background: linear-gradient(90deg, rgba(161,98,7,0.38), rgba(30,41,59,0.92)); }
-  .lb-row.top2 { border-color: #cbd5e1; background: linear-gradient(90deg, rgba(100,116,139,0.32), rgba(30,41,59,0.92)); }
-  .lb-row.top3 { border-color: #d97706; background: linear-gradient(90deg, rgba(146,64,14,0.32), rgba(30,41,59,0.92)); }
+  .lb-row.top1 { border-color: #facc15; background: linear-gradient(90deg, rgba(161,98,7,0.42), rgba(30,41,59,0.92)); }
+  .lb-row.top2 { border-color: #cbd5e1; background: linear-gradient(90deg, rgba(100,116,139,0.34), rgba(30,41,59,0.92)); }
+  .lb-row.top3 { border-color: #d97706; background: linear-gradient(90deg, rgba(146,64,14,0.34), rgba(30,41,59,0.92)); }
   .lb-row.me { box-shadow: inset 0 0 0 1.5px #38bdf8; }
   .lb-rank { width: 32px; text-align: center; font-weight: 900; font-size: 16px; flex-shrink: 0; }
   .lb-score { margin-left: auto; text-align: right; font-weight: 900; color: var(--gold); font-size: 14px; }
@@ -424,6 +559,24 @@ if ('serviceWorker' in navigator) {
   }
   .quest-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin: 4px 0; }
   .quest-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #facc15); transition: width 0.25s; }
+
+  /* Gift Inbox Modal (z: 48) */
+  #giftModal { z-index: 48; }
+  .gift-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(15,23,42,0.88); border: 1px solid rgba(250,204,21,0.38);
+    border-radius: 12px; padding: 9px 11px; margin-top: 8px;
+  }
+  .admin-event-box {
+    background: rgba(7,11,20,0.72); border: 1px solid rgba(250,204,21,0.28);
+    border-radius: 12px; padding: 9px 10px; margin-top: 6px;
+  }
+  .admin-event-status {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 11px; font-weight: 800; margin-bottom: 7px;
+  }
+  .admin-preset-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .admin-preset-row .btn { padding: 5px 8px; font-size: 10.5px; }
 
   /* ==================== MODALS & LANDING PAGE ==================== */
   .overlay {
@@ -666,13 +819,19 @@ if ('serviceWorker' in navigator) {
       <div class="brand-badge">🇮🇩</div>
       <div>
         <h1>BALAP KARUNG 17-AN</h1>
-        <small>v10.3 • ULTIMATE LEGENDS</small>
+        <small>v10.7 • ULTIMATE LEGENDS</small>
       </div>
     </div>
 
     <div class="stats-row">
       <div class="pill gold">🪙 <span id="uiCoins">0</span></div>
-      <div class="pill">⭐ Lv.<span id="uiPlayerLv">1</span> (<span id="uiXp">0</span> XP)</div>
+      <div class="pill lv-pill">
+        <div style="display:flex; justify-content:space-between; width:100%; gap:6px; font-size:10px;">
+          <span>⭐ Lv.<span id="uiPlayerLv">1</span></span>
+          <span style="color:#d8b4fe;"><span id="uiXp">0</span> XP</span>
+        </div>
+        <div class="xp-mini-track"><div class="xp-mini-fill" id="uiXpBar"></div></div>
+      </div>
       <div class="pill cp">⚡ CP <span id="uiCP">100</span></div>
       <div class="user-pill">
         <div class="user-avatar" id="uiAvatar"><canvas width="56" height="56" id="uiAvatarCanvas"></canvas></div>
@@ -682,6 +841,7 @@ if ('serviceWorker' in navigator) {
           <div style="font-size:9px; color:var(--muted);" id="uiSyncStatus">💾 Lokal</div>
         </div>
         <button class="icon-btn admin-btn hidden" id="btnOpenAdmin" title="Panel Admin">👑 Admin</button>
+        <button class="icon-btn gift-btn" id="btnOpenGifts" title="Kotak Hadiah Admin">🎁<span class="gift-dot hidden" id="uiGiftDot">0</span></button>
         <button class="icon-btn" id="btnTransferHp" title="Pindah HP / Backup">📲</button>
         <button class="icon-btn" id="btnManualSave" title="Simpan ke Cloud">💾</button>
         <button class="icon-btn" id="btnBgmMenu" title="Musik Latar">🎵</button>
@@ -690,6 +850,8 @@ if ('serviceWorker' in navigator) {
       </div>
     </div>
   </div>
+
+  <div id="eventBannerStrip" class="event-strip hidden"></div>
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="levels">🗺️ Peta & Mode</button>
@@ -704,8 +866,38 @@ if ('serviceWorker' in navigator) {
   <div class="menu-body">
     <!-- TAB: LEVELS & MODES -->
     <div id="tab-levels">
+      <div id="menuGiftBanner" class="gift-banner hidden">
+        <div style="font-size:12px; font-weight:900; color:#fff;">🎉 Kamu punya <span id="menuGiftCount">0</span> Hadiah dari Admin!</div>
+        <button class="btn btn-gold" id="btnOpenGiftsFromBanner" style="padding:6px 12px; font-size:11.5px;">🎁 Klaim Sekarang</button>
+      </div>
+
+      <div class="menu-hero-card">
+        <div class="menu-hero-left">
+          <div class="menu-hero-pedestal"><canvas width="112" height="112" id="menuHeroCanvas"></canvas></div>
+          <div class="menu-hero-info">
+            <h2 id="heroCharLabel">Budi • Karung Goni</h2>
+            <div class="menu-hero-meta">
+              <span id="heroStarsTxt">⭐ 0 Bintang</span>
+              <span>•</span>
+              <span id="heroCharsTxt">🏃 1/20 Karakter</span>
+              <span>•</span>
+              <span id="heroSkinsTxt">🎒 1/10 Skin</span>
+            </div>
+            <div class="menu-hero-prog">
+              <span id="heroProgLbl">Lv.1/105</span>
+              <div class="menu-hero-prog-track"><div class="menu-hero-prog-fill" id="heroProgFill"></div></div>
+              <span id="heroProgPct">1%</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-hero-actions">
+          <button class="btn btn-play-now" id="btnQuickPlayLatest">▶ LANJUT BALAP!</button>
+          <button class="btn btn-secondary" id="btnQuickUpgrade">⚡ Upgrade</button>
+        </div>
+      </div>
+
       <div class="mode-banner-row">
-        <div class="mode-card tut">
+        <div class="mode-card tut" data-wm="🎓">
           <div>
             <div class="mode-title">🎓 LEVEL 0: TUTORIAL (250m)</div>
             <div class="mode-sub" id="tutCardDesc">Selesaikan untuk membuka 15 Chapter (105 Level)! Hadiah +200 Koin.</div>
@@ -713,7 +905,7 @@ if ('serviceWorker' in navigator) {
           <button class="btn btn-gold" id="btnPlayTutorial">▶ Latihan</button>
         </div>
 
-        <div class="mode-card endless">
+        <div class="mode-card endless" data-wm="♾️">
           <div>
             <div class="mode-title">♾️ MODE ENDLESS (3 Nyawa)</div>
             <div class="mode-sub">Lari tanpa batas! Rekor terbaik: <b id="uiEndlessBest" style="color:#facc15;">0m</b> • Masuk Leaderboard!</div>
@@ -721,7 +913,7 @@ if ('serviceWorker' in navigator) {
           <button class="btn btn-purple" id="btnPlayEndless">♾️ Gas!</button>
         </div>
 
-        <div class="mode-card timeatk">
+        <div class="mode-card timeatk" data-wm="⏱️">
           <div>
             <div class="mode-title">⏱️ TIME ATTACK (60 Detik)</div>
             <div class="mode-sub">Jarak terjauh 1 menit! Rekor: <b id="uiTimeAtkBest" style="color:#7dd3fc;">0m</b> • Bonus koin besar!</div>
@@ -831,11 +1023,17 @@ if ('serviceWorker' in navigator) {
           <option value="hero">4. Heroik Merdeka</option>
           <option value="boss">5. Tegang Bos</option>
           <option value="cosmic">6. Multiverse Synth</option>
+          <option value="gamelan">7. Nusantara Pentatonik 🇮🇩</option>
+          <option value="arcade">8. Retro 8-Bit Arcade 🕹️</option>
+          <option value="cyber">9. Cyber Neon 2099 🤖</option>
+          <option value="beach">10. Pantai Tropis Santai 🏖️</option>
+          <option value="spooky">11. Misteri Lembah Pocong 👻</option>
+          <option value="final">12. Epic Final Boss 👑</option>
           <option value="custom">🎵 Lagu Sendiri (File HP)</option>
         </select>
         <label class="btn btn-primary" style="padding:6px 11px; font-size:12px; cursor:pointer;">
           📁 Pilih MP3/WAV
-          <input type="file" id="customAudioInput" accept="audio/*" style="display:none;">
+          <input type="file" id="customAudioInput" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,.webm,audio/*" style="display:none;">
         </label>
       </div>
 
@@ -889,7 +1087,7 @@ if ('serviceWorker' in navigator) {
   <div class="login-layout">
     <!-- Left Hero Showcase -->
     <div class="hero-showcase">
-      <div class="hero-ribbon">🇮🇩 EDISI v10.3 • ULTIMATE LEGENDS</div>
+      <div class="hero-ribbon">🇮🇩 EDISI v10.7 • ULTIMATE LEGENDS</div>
       <div class="hero-title">BALAP KARUNG<br>17-AN</div>
       <p class="hero-sub">
         Lomba karung paling seru & penuh warna! Lompat setinggi mungkin, kalahkan Bos Hantu & Superhero, koleksi 20 karakter wajah unik, dan puncaki Leaderboard Global.
@@ -998,6 +1196,23 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
+<!-- GIFT INBOX MODAL (z: 48) -->
+<div id="giftModal" class="overlay hidden">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="color:var(--gold); margin:0;">🎁 Kotak Hadiah Admin</h2>
+      <button class="btn btn-cyan" id="btnRefreshGifts" style="padding:5px 9px; font-size:11px;">🔄 Cek</button>
+    </div>
+    <p style="margin-top:4px;">Hadiah koin spesial yang dikirim admin langsung masuk ke sini (setiap hadiah hanya bisa diklaim 1x per akun).</p>
+    <div id="giftListWrap" style="margin-top:8px;"></div>
+    <div id="giftStatusMsg" class="status-msg hidden"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button class="btn btn-green hidden" id="btnClaimAllGifts">🎉 Klaim Semua</button>
+      <button class="btn btn-secondary" id="btnCloseGifts">Tutup</button>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN PANEL MODAL (z: 50) -->
 <div id="adminModal" class="overlay hidden">
   <div class="modal-card admin-card">
@@ -1023,7 +1238,66 @@ if ('serviceWorker' in navigator) {
       <button class="btn btn-cyan" id="btnAdminRefreshStatus">🔄 Cek Ulang Admin</button>
     </div>
 
-    <div class="admin-sec-title">💰 Boost Koin &amp; Level Akun</div>
+    <div class="admin-sec-title">🌐 Event Server: 2x XP &amp; 2x Koin (Semua Pemain)</div>
+    <div class="admin-event-box">
+      <div class="admin-event-status">
+        <span id="adminXpEventStatus" style="color:#a5f3fc;">⚡ 2x XP: Nonaktif</span>
+        <span id="adminCoinEventStatus" style="color:#fde047;">💰 2x Koin: Nonaktif</span>
+      </div>
+      <div class="admin-jump-row" style="margin-bottom:7px;">
+        <select id="adminEventDuration" class="input" style="flex:1; min-width:150px; margin-top:0; padding:6px 10px; font-size:12px;">
+          <option value="1800000">Durasi: 30 Menit</option>
+          <option value="3600000" selected>Durasi: 1 Jam</option>
+          <option value="10800000">Durasi: 3 Jam</option>
+          <option value="86400000">Durasi: 24 Jam</option>
+          <option value="31536000000">Durasi: Permanen (1 Thn)</option>
+        </select>
+        <button class="btn btn-cyan" id="btnAdminRefreshEvents" style="padding:6px 10px;">🔄 Sync</button>
+      </div>
+      <div class="admin-grid">
+        <button class="btn btn-cyan" id="btnAdminXp2xOn">⚡ Aktifkan 2x XP</button>
+        <button class="btn btn-secondary" id="btnAdminXp2xOff">⏹️ Matikan 2x XP</button>
+        <button class="btn btn-gold" id="btnAdminCoin2xOn">💰 Aktifkan 2x Koin</button>
+        <button class="btn btn-secondary" id="btnAdminCoin2xOff">⏹️ Matikan 2x Koin</button>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+        <button class="btn btn-purple" id="btnAdminBoth2xOn" style="flex:1;">🔥 Aktifkan 2x XP + 2x Koin!</button>
+        <button class="btn btn-secondary" id="btnAdminBoth2xOff">Matikan Semua</button>
+      </div>
+    </div>
+
+    <div class="admin-sec-title">💸 Give Money (Kirim Koin ke Pemain)</div>
+    <div class="admin-event-box">
+      <div class="admin-jump-row">
+        <select id="adminGiftScope" class="input" style="width:auto; min-width:150px; margin-top:0; padding:6px 9px; font-size:12px;">
+          <option value="single">Ke 1 Pemain</option>
+          <option value="all">Ke SEMUA Pemain</option>
+        </select>
+        <button class="btn btn-secondary" id="btnAdminLoadPlayers" style="padding:6px 9px; font-size:11px;">🔄 Daftar Pemain</button>
+      </div>
+      <div id="adminGiftTargetWrap" style="margin-top:6px;">
+        <div class="admin-jump-row">
+          <input type="text" id="adminGiftUser" class="input" style="flex:1; min-width:130px; margin-top:0; padding:7px 10px; font-size:12px;" maxlength="16" placeholder="Username target (cth: Budi17)">
+          <select id="adminGiftPlayerSelect" class="input" style="flex:1; min-width:130px; margin-top:0; padding:7px 9px; font-size:12px;">
+            <option value="">-- Pilih dari LB --</option>
+          </select>
+        </div>
+      </div>
+      <div class="admin-jump-row" style="margin-top:6px;">
+        <input type="number" id="adminGiftAmount" class="input" style="width:130px; margin-top:0; padding:7px 10px; font-size:12px;" min="1" max="1000000" value="1000" placeholder="Jumlah koin">
+        <input type="text" id="adminGiftNote" class="input" style="flex:1; min-width:140px; margin-top:0; padding:7px 10px; font-size:12px;" maxlength="60" placeholder="Pesan (opsional, cth: Bonus 17-an!)">
+      </div>
+      <div class="admin-preset-row">
+        <button class="btn btn-secondary" data-gift-preset="500">+500</button>
+        <button class="btn btn-secondary" data-gift-preset="1000">+1.000</button>
+        <button class="btn btn-secondary" data-gift-preset="5000">+5.000</button>
+        <button class="btn btn-secondary" data-gift-preset="10000">+10.000</button>
+        <button class="btn btn-secondary" data-gift-preset="50000">+50.000</button>
+      </div>
+      <button class="btn btn-green" id="btnAdminSendGift" style="width:100%; margin-top:8px;">💸 Kirim Koin Sekarang</button>
+    </div>
+
+    <div class="admin-sec-title">💰 Boost Koin &amp; Level Akun Sendiri</div>
     <div class="admin-grid">
       <button class="btn btn-gold" data-admin-coins="1000">+1.000 Koin</button>
       <button class="btn btn-gold" data-admin-coins="10000">+10.000 Koin</button>
@@ -1094,7 +1368,7 @@ if ('serviceWorker' in navigator) {
 <div id="portraitWarning" class="overlay">
   <div style="font-size:52px;">📱🔄</div>
   <h2>Putar Layar ke Landscape</h2>
-  <p style="max-width:300px;">Balap Karung 17-an v10.3 paling seru dimainkan dalam posisi mendatar (landscape).</p>
+  <p style="max-width:300px;">Balap Karung 17-an v10.7 paling seru dimainkan dalam posisi mendatar (landscape).</p>
   <button class="btn btn-gold" id="ignorePortraitBtn">Tetap Main di Portrait</button>
 </div>
 
@@ -1179,33 +1453,77 @@ const CHAPTER_THEMES = {
 };
 
 const BOSS_SKILLS = [
-  { id:'pisang', label:'🍌 LEMPAR PISANG MISTIS!' },
-  { id:'petir',  label:'⚡ SAMBARAN PETIR!' },
-  { id:'api',    label:'🔥 BOLA API!' },
-  { id:'kabut',  label:'🌫️ KABUT HANTU!' },
-  { id:'angin',  label:'💨 ANGIN KENCANG!' }
+  { id:'pisang',   label:'🍌 HUJAN PISANG!' },
+  { id:'petir',    label:'⚡ SAMBARAN PETIR!' },
+  { id:'api',      label:'🔥 BOLA API!' },
+  { id:'kabut',    label:'🌫️ KABUT HANTU!' },
+  { id:'angin',    label:'💨 ANGIN TOPAN!' },
+  { id:'beku',     label:'❄️ BADAI ES!' },
+  { id:'laser',    label:'🔫 LASER CYBER!' },
+  { id:'bom',      label:'💣 BOM KARUNG!' },
+  { id:'gelombang',label:'🌊 OMBAK PASANG!' },
+  { id:'teleport', label:'🌀 TELEPORT KILAT!' }
 ];
 
-const BOSS_POOL = [
-  { name:'Raja Pocong',      color:'#f8fafc', isPocong:true,  skill:'kabut',  skin:'#cbd5e1', hair:'#f8fafc', accessory:'none',     eyeStyle:'sleepy' },
-  { name:'Kuntilanak Kilat', color:'#e2e8f0', isPocong:true,  skill:'pisang', skin:'#e2e8f0', hair:'#0f172a', accessory:'none',     eyeStyle:'sharp'  },
-  { name:'Kapten Petir',     color:'#06b6d4', isPocong:false, skill:'petir',  skin:'#d49a6a', hair:'#0284c7', accessory:'visor',    eyeStyle:'cool'   },
-  { name:'Pendekar Api',     color:'#f97316', isPocong:false, skill:'api',    skin:'#c68642', hair:'#b91c1c', accessory:'ninja',    eyeStyle:'sharp'  },
-  { name:'Srikandi Angin',   color:'#22c55e', isPocong:false, skill:'angin',  skin:'#f5d0b5', hair:'#065f46', accessory:'headband', eyeStyle:'wink'   },
-  { name:'Lord Kristal',     color:'#2dd4bf', isPocong:false, skill:'petir',  skin:'#e0f2fe', hair:'#0f766e', accessory:'crown',    eyeStyle:'sparkle'},
-  { name:'Kaisar Es',        color:'#7dd3fc', isPocong:false, skill:'angin',  skin:'#fde2cc', hair:'#bae6fd', accessory:'crown',    eyeStyle:'sharp'  },
-  { name:'Boss Cyber X',     color:'#e879f9', isPocong:false, skill:'api',    skin:'#cbd5e1', hair:'#22d3ee', accessory:'visor',    eyeStyle:'cool'   }
+// 18 Karakter Bos Unik (tampilan wajah, rambut, aksesori, skin karung, bentuk spesial & 2 skill!)
+const BOSS_ROSTER = [
+  // Ch.1 Desa Merdeka
+  { name:'Pak RT Kilat',       color:'#dc2626', skinId:'merahputih', form:'normal', skill:'pisang',   skill2:'angin',    char:{ skin:'#d49a6a', hair:'#1e293b', hairStyle:'sidepart', eyeStyle:'sharp',   browStyle:'thick',  mouthStyle:'smirk',   accessory:'cap',        blush:false, mustache:true,  gender:'M' } },
+  { name:'Bang Jago Karung',   color:'#f97316', skinId:'batik',      form:'normal', skill:'bom',      skill2:'pisang',   char:{ skin:'#c68642', hair:'#18181b', hairStyle:'spiky',    eyeStyle:'angry',   browStyle:'angry',  mouthStyle:'grin',    accessory:'headband',   blush:false, mustache:true,  gender:'M' } },
+  // Ch.2 Stadion Nasional
+  { name:'Bu Lurah Turbo',     color:'#ec4899', skinId:'pelangi',    form:'normal', skill:'angin',    skill2:'pisang',   char:{ skin:'#f2c59d', hair:'#4c1d95', hairStyle:'bun',      eyeStyle:'wink',    browStyle:'soft',   mouthStyle:'laugh',   accessory:'glasses',    blush:true,  mustache:false, gender:'F' } },
+  { name:'Raja Karung Emas',   color:'#eab308', skinId:'emas',       form:'normal', skill:'petir',    skill2:'bom',      char:{ skin:'#e8b88a', hair:'#451a03', hairStyle:'curly',    eyeStyle:'sparkle', browStyle:'thick',  mouthStyle:'tooth',   accessory:'crown',      blush:false, mustache:true,  gender:'M' } },
+  // Ch.3 Malam Pesta Rakyat
+  { name:'Kang Ojek Roket',    color:'#22c55e', skinId:'petir',      form:'normal', skill:'bom',      skill2:'angin',    char:{ skin:'#d99f6c', hair:'#0f172a', hairStyle:'mohawk',   eyeStyle:'cool',    browStyle:'normal', mouthStyle:'grin',    accessory:'sunglasses', blush:false, mustache:false, gender:'M' } },
+  { name:'Mbah Lampion Sakti', color:'#f59e0b', skinId:'batik',      form:'normal', skill:'api',      skill2:'kabut',    char:{ skin:'#dba474', hair:'#e2e8f0', hairStyle:'long',     eyeStyle:'sleepy',  browStyle:'thick',  mouthStyle:'smirk',   accessory:'scarf',      blush:false, mustache:true,  gender:'M' } },
+  // Ch.4 Arena Dunia
+  { name:'Kapten Turbo Global',color:'#38bdf8', skinId:'petir',      form:'normal', skill:'teleport', skill2:'petir',    char:{ skin:'#f5d0b5', hair:'#1e3a8a', hairStyle:'spiky',    eyeStyle:'cool',    browStyle:'angry',  mouthStyle:'serious', accessory:'visor',      blush:false, mustache:false, gender:'M' } },
+  { name:'DJ Ratu Pesta',      color:'#d946ef', skinId:'pelangi',    form:'normal', skill:'gelombang',skill2:'angin',    char:{ skin:'#f8dcc4', hair:'#f43f5e', hairStyle:'ponytail', eyeStyle:'sparkle', browStyle:'soft',   mouthStyle:'cat',     accessory:'headphone',  blush:true,  mustache:false, gender:'F' } },
+  // Ch.5 Lembah Pocong
+  { name:'Genderuwo Pelompat', color:'#7c3aed', skinId:'mistis',     form:'normal', skill:'kabut',    skill2:'bom',      char:{ skin:'#64748b', hair:'#0f172a', hairStyle:'afro',     eyeStyle:'sharp',   browStyle:'angry',  mouthStyle:'tooth',   accessory:'none',       blush:false, mustache:true,  gender:'M' } },
+  { name:'Raja Pocong 👻',     color:'#f8fafc', skinId:'mistis',     form:'pocong', skill:'kabut',    skill2:'teleport', char:{ skin:'#cbd5e1', hair:'#f8fafc', hairStyle:'spiky',    eyeStyle:'sleepy',  browStyle:'angry',  mouthStyle:'serious', accessory:'crown',      blush:false, mustache:false, gender:'M' } },
+  // Ch.6 Kota Hantu
+  { name:'Kuntilanak Kilat 👻',color:'#2dd4bf', skinId:'mistis',     form:'ghost',  skill:'teleport', skill2:'kabut',    char:{ skin:'#e2e8f0', hair:'#0f172a', hairStyle:'long',     eyeStyle:'sharp',   browStyle:'angry',  mouthStyle:'smirk',   accessory:'none',       blush:false, mustache:false, gender:'F' } },
+  { name:'Tuyul Turbo 👻',     color:'#a7f3d0', skinId:'goni',       form:'ghost',  skill:'pisang',   skill2:'teleport', char:{ skin:'#cbd5e1', hair:'#334155', hairStyle:'bob',      eyeStyle:'wink',    browStyle:'normal', mouthStyle:'laugh',   accessory:'none',       blush:false, mustache:false, gender:'M' } },
+  // Ch.7 Markas Superhero
+  { name:'Kapten Petir 🦸',    color:'#06b6d4', skinId:'petir',      form:'normal', skill:'petir',    skill2:'laser',    char:{ skin:'#d49a6a', hair:'#0284c7', hairStyle:'spiky',    eyeStyle:'cool',    browStyle:'thick',  mouthStyle:'smirk',   accessory:'visor',      blush:false, mustache:false, gender:'M' } },
+  { name:'Srikandi Angin 🦸',  color:'#22c55e', skinId:'merahputih', form:'normal', skill:'angin',    skill2:'teleport', char:{ skin:'#f5d0b5', hair:'#065f46', hairStyle:'ponytail', eyeStyle:'sparkle', browStyle:'soft',   mouthStyle:'smile',   accessory:'headband',   blush:true,  mustache:false, gender:'F' } },
+  // Ch.8 Gunung Api
+  { name:'Pendekar Api 🌋',    color:'#f97316', skinId:'nagaapi',    form:'magma',  skill:'api',      skill2:'bom',      char:{ skin:'#c68642', hair:'#b91c1c', hairStyle:'mohawk',   eyeStyle:'sharp',   browStyle:'angry',  mouthStyle:'grin',    accessory:'ninja',      blush:false, mustache:false, gender:'M' } },
+  { name:'Raja Magma 🌋',      color:'#ef4444', skinId:'nagaapi',    form:'magma',  skill:'bom',      skill2:'api',      char:{ skin:'#7f1d1d', hair:'#fb923c', hairStyle:'spiky',    eyeStyle:'sharp',   browStyle:'angry',  mouthStyle:'tooth',   accessory:'crown',      blush:false, mustache:false, gender:'M' } },
+  // Ch.9 Negeri Awan
+  { name:'Dewi Langit ☁️',     color:'#7dd3fc', skinId:'eskristal',  form:'normal', skill:'angin',    skill2:'petir',    char:{ skin:'#fde2cc', hair:'#fbbf24', hairStyle:'long',     eyeStyle:'happy',   browStyle:'soft',   mouthStyle:'smile',   accessory:'halo',       blush:true,  mustache:false, gender:'F' } },
+  { name:'Pangeran Badai ☁️',  color:'#38bdf8', skinId:'petir',      form:'normal', skill:'petir',    skill2:'gelombang',char:{ skin:'#f4ccb0', hair:'#e0f2fe', hairStyle:'sidepart', eyeStyle:'sharp',   browStyle:'thick',  mouthStyle:'smirk',   accessory:'crown',      blush:false, mustache:false, gender:'M' } },
+  // Ch.10 Multiverse Karung
+  { name:'Penjaga Portal 🌌',  color:'#c084fc', skinId:'kosmik',     form:'ghost',  skill:'teleport', skill2:'laser',    char:{ skin:'#ddd6fe', hair:'#581c87', hairStyle:'bun',      eyeStyle:'sparkle', browStyle:'soft',   mouthStyle:'cat',     accessory:'visor',      blush:false, mustache:false, gender:'F' } },
+  { name:'Overlord Multiverse 🌌',color:'#a855f7',skinId:'kosmik',   form:'legend', skill:'laser',    skill2:'teleport', char:{ skin:'#e2e8f0', hair:'#c084fc', hairStyle:'spiky',    eyeStyle:'cool',    browStyle:'angry',  mouthStyle:'serious', accessory:'crown',      blush:false, mustache:false, gender:'M' } },
+  // Ch.11 Pantai Tropis
+  { name:'Bajak Laut Karung 🏖️',color:'#0ea5e9',skinId:'pelangi',    form:'normal', skill:'gelombang',skill2:'bom',      char:{ skin:'#c68642', hair:'#18181b', hairStyle:'curly',    eyeStyle:'sharp',   browStyle:'thick',  mouthStyle:'grin',    accessory:'sunglasses', blush:false, mustache:true,  gender:'M' } },
+  { name:'Ratu Ombak 🏖️',      color:'#38bdf8', skinId:'eskristal',  form:'normal', skill:'gelombang',skill2:'angin',    char:{ skin:'#f2c59d', hair:'#0284c7', hairStyle:'ponytail', eyeStyle:'sparkle', browStyle:'soft',   mouthStyle:'laugh',   accessory:'flower',     blush:true,  mustache:false, gender:'F' } },
+  // Ch.12 Hutan Kristal
+  { name:'Penyihir Zamrud 💎', color:'#10b981', skinId:'mistis',     form:'normal', skill:'kabut',    skill2:'laser',    char:{ skin:'#f6d5bc', hair:'#047857', hairStyle:'bun',      eyeStyle:'sparkle', browStyle:'soft',   mouthStyle:'smile',   accessory:'glasses',    blush:true,  mustache:false, gender:'F' } },
+  { name:'Lord Kristal 💎',    color:'#2dd4bf', skinId:'eskristal',  form:'ice',    skill:'laser',    skill2:'beku',     char:{ skin:'#e0f2fe', hair:'#0f766e', hairStyle:'spiky',    eyeStyle:'cool',    browStyle:'angry',  mouthStyle:'serious', accessory:'crown',      blush:false, mustache:false, gender:'M' } },
+  // Ch.13 Istana Es
+  { name:'Ksatria Salju ❄️',   color:'#7dd3fc', skinId:'eskristal',  form:'ice',    skill:'beku',     skill2:'angin',    char:{ skin:'#fde2cc', hair:'#e0f2fe', hairStyle:'sidepart', eyeStyle:'sharp',   browStyle:'thick',  mouthStyle:'serious', accessory:'scarf',      blush:false, mustache:false, gender:'M' } },
+  { name:'Kaisar Es ❄️',       color:'#38bdf8', skinId:'eskristal',  form:'ice',    skill:'beku',     skill2:'petir',    char:{ skin:'#e0f2fe', hair:'#bae6fd', hairStyle:'long',     eyeStyle:'sharp',   browStyle:'angry',  mouthStyle:'smirk',   accessory:'crown',      blush:false, mustache:true,  gender:'M' } },
+  // Ch.14 Kota Cyber 2099
+  { name:'Mecha Karung 🤖',    color:'#22d3ee', skinId:'kosmik',     form:'robot',  skill:'laser',    skill2:'bom',      char:{ skin:'#94a3b8', hair:'#0ea5e9', hairStyle:'mohawk',   eyeStyle:'cool',    browStyle:'normal', mouthStyle:'serious', accessory:'visor',      blush:false, mustache:false, gender:'M' } },
+  { name:'Boss Cyber X 🤖',    color:'#e879f9', skinId:'kosmik',     form:'robot',  skill:'laser',    skill2:'teleport', char:{ skin:'#cbd5e1', hair:'#22d3ee', hairStyle:'spiky',    eyeStyle:'cool',    browStyle:'angry',  mouthStyle:'smirk',   accessory:'visor',      blush:false, mustache:false, gender:'F' } },
+  // Ch.15 Puncak Legenda
+  { name:'Pendekar Garuda 👑', color:'#f97316', skinId:'merahputih', form:'legend', skill:'api',      skill2:'petir',    char:{ skin:'#d99f6c', hair:'#0f172a', hairStyle:'spiky',    eyeStyle:'sparkle', browStyle:'thick',  mouthStyle:'grin',    accessory:'halo',       blush:false, mustache:false, gender:'M' } },
+  { name:'Kaisar Agung 17-an 👑',color:'#facc15',skinId:'emas',      form:'legend', skill:'petir',    skill2:'api',      char:{ skin:'#e8b88a', hair:'#f8fafc', hairStyle:'spiky',    eyeStyle:'sparkle', browStyle:'angry',  mouthStyle:'laugh',   accessory:'crown',      blush:false, mustache:true,  gender:'M' } }
 ];
 
 const BOSS_TAUNTS = [
   'Ayo kejar kalau sanggup!',
-  'Waspadai serangan spesialku!',
+  'Waspadai jurus spesialku!',
   'Upgrade dulu karakternya biar imbang!',
   'Aku juara bertahan di arena ini!',
-  'Rasakan jurus andalanku!'
+  'Rasakan combo seranganku saat Mode Amuk!',
+  'Jangan cuma lompat, hindari seranganku!'
 ];
 
-// Generate 15 Chapters x 7 Levels = 105 Levels
+// Generate 15 Chapters x 7 Levels = 105 Levels (30 Bos Unik!)
 const LEVELS = [];
 for (let ch = 1; ch <= 15; ch++) {
   for (let num = 1; num <= 7; num++) {
@@ -1213,18 +1531,18 @@ for (let ch = 1; ch <= 15; ch++) {
     const isBossLv = (num === 3 || num === 7);
     let boss = null;
     if (isBossLv) {
-      if (id === 35) boss = { name:'Raja Pocong 👻', color:'#f8fafc', isPocong:true, skill:'kabut' };
-      else if (id === 70) boss = { name:'Overlord Multiverse 🌌', color:'#a855f7', isPocong:false, skill:'petir' };
-      else if (id === 105) boss = { name:'Kaisar Agung 17-an 👑', color:'#facc15', isPocong:false, skill:'api' };
-      else if (ch >= 6) {
-        const bp = BOSS_POOL[(id + ch) % BOSS_POOL.length];
-        boss = { name: bp.name + (bp.isPocong ? ' 👻' : ' 🦸'), color: bp.color, isPocong: bp.isPocong, skill: bp.skill };
-      } else {
-        const earlyNames = ['Pak RT Kilat','Bang Jago Karung','Bu Lurah Turbo','Raja Karung Emas','Kang Ojek Roket','Mbah Lampion Sakti','Kapten Turbo Global','Kaisar Karung Dunia','Genderuwo Pelompat'];
-        const earlySkills = ['pisang','angin','pisang','api','petir','kabut','petir','api','kabut'];
-        const idx = Math.min(8, (ch - 1) * 2 + (num === 7 ? 1 : 0));
-        boss = { name: earlyNames[idx], color: ch === 5 ? '#7c3aed' : '#dc2626', isPocong: ch === 5, skill: earlySkills[idx] };
-      }
+      const bIdx = (ch - 1) * 2 + (num === 7 ? 1 : 0);
+      const bp = BOSS_ROSTER[bIdx % BOSS_ROSTER.length];
+      boss = {
+        name: bp.name,
+        color: bp.color,
+        skinId: bp.skinId,
+        form: bp.form || 'normal',
+        isPocong: bp.form === 'pocong',
+        skill: bp.skill,
+        skill2: bp.skill2 || bp.skill,
+        char: { ...bp.char, color: bp.color }
+      };
     }
     const baseReward = Math.round((65 + id * 17) * (isBossLv ? 1.55 : 1.0));
     LEVELS.push({
@@ -1295,11 +1613,16 @@ function defaultSave() {
     questDate: '',
     questProg: { jumps: 0, wins: 0, coins: 0 },
     questClaimed: { jumps: false, wins: false, coins: false },
-    adminHideLb: false
+    adminHideLb: false,
+    claimedGifts: {}
   };
 }
 
 let saveData = defaultSave();
+let serverEvents = { xp2xUntil: 0, coin2xUntil: 0, updatedAt: 0, by: '' };
+let pendingGifts = []; // [{ id, scope:'single'|'all', amount, note, from, createdAt }]
+let eventTickTimer = null;
+let bgPollTimer = null;
 let currentUser = null; // { key, username, passHash, isGuest, isAdmin }
 let adminGodMode = false;
 let activeChapter = 1;
@@ -1356,14 +1679,21 @@ let bgmTimer = null;
 let bgmStep = 0;
 let bgmChoice = 'auto';
 let customAudioEl = null;
+let customAudioUrl = '';
 
 const BGM_TRACKS = {
-  menu:   { tempo: 185, melody: [523,659,784,659,880,784,659,523,587,659,698,587,659,523,392,0], bass: [131,0,196,0,175,0,196,0,147,0,196,0,131,0,196,0] },
-  race:   { tempo: 140, melody: [392,494,587,784,659,587,494,587,523,659,784,659,587,494,440,587], bass: [196,196,247,294,165,165,247,294,131,131,196,262,147,147,220,294] },
-  boss:   { tempo: 128, melody: [294,349,440,415,440,523,440,349,294,330,349,440,466,440,392,330], bass: [147,147,147,175,147,147,131,131,117,117,117,131,147,147,165,131] },
-  disco:  { tempo: 160, melody: [440,523,587,659,587,523,494,523,659,587,523,440,392,440,494,0], bass: [110,0,165,110,147,0,196,147,131,0,196,131,110,0,165,0] },
-  hero:   { tempo: 170, melody: [392,523,659,784,784,659,587,659,523,587,659,784,880,784,659,523], bass: [131,131,196,196,175,175,196,196,147,147,196,196,131,196,131,0] },
-  cosmic: { tempo: 150, melody: [587,698,880,1046,880,698,523,659,587,698,784,659,523,440,392,440], bass: [147,0,220,147,131,0,196,131,117,0,175,117,131,0,196,0] }
+  menu:    { tempo: 185, wave:'triangle', vol:0.05,  melody: [523,659,784,659,880,784,659,523,587,659,698,587,659,523,392,0],   bass: [131,0,196,0,175,0,196,0,147,0,196,0,131,0,196,0] },
+  race:    { tempo: 140, wave:'triangle', vol:0.05,  melody: [392,494,587,784,659,587,494,587,523,659,784,659,587,494,440,587], bass: [196,196,247,294,165,165,247,294,131,131,196,262,147,147,220,294] },
+  boss:    { tempo: 128, wave:'sawtooth', vol:0.042, melody: [294,349,440,415,440,523,440,349,294,330,349,440,466,440,392,330], bass: [147,147,147,175,147,147,131,131,117,117,117,131,147,147,165,131] },
+  disco:   { tempo: 160, wave:'triangle', vol:0.052, melody: [440,523,587,659,587,523,494,523,659,587,523,440,392,440,494,0],   bass: [110,0,165,110,147,0,196,147,131,0,196,131,110,0,165,0] },
+  hero:    { tempo: 170, wave:'triangle', vol:0.052, melody: [392,523,659,784,784,659,587,659,523,587,659,784,880,784,659,523], bass: [131,131,196,196,175,175,196,196,147,147,196,196,131,196,131,0] },
+  cosmic:  { tempo: 150, wave:'square',   vol:0.032, melody: [587,698,880,1046,880,698,523,659,587,698,784,659,523,440,392,440],bass: [147,0,220,147,131,0,196,131,117,0,175,117,131,0,196,0] },
+  gamelan: { tempo: 155, wave:'sine',     vol:0.065, melody: [523,587,659,784,880,784,659,587,523,659,784,880,1046,880,784,659],bass: [131,0,196,0,131,0,196,165,131,0,196,0,262,0,196,0] },
+  arcade:  { tempo: 122, wave:'square',   vol:0.03,  melody: [659,659,0,659,0,523,659,0,784,0,0,0,392,0,523,0],                 bass: [131,196,131,196,165,247,165,247,196,294,196,294,131,196,131,0] },
+  cyber:   { tempo: 132, wave:'sawtooth', vol:0.034, melody: [440,0,523,659,880,659,523,440,494,0,587,740,988,740,587,494],     bass: [110,110,220,110,110,110,220,110,123,123,247,123,123,123,247,123] },
+  beach:   { tempo: 175, wave:'triangle', vol:0.052, melody: [523,659,784,0,659,784,880,0,784,659,587,659,523,0,392,0],         bass: [131,0,196,131,175,0,220,175,196,0,247,196,131,0,196,0] },
+  spooky:  { tempo: 158, wave:'triangle', vol:0.05,  melody: [330,349,392,370,330,0,294,330,349,392,415,392,349,330,294,0],     bass: [110,0,165,0,117,0,165,0,110,0,156,0,110,0,147,0] },
+  final:   { tempo: 118, wave:'sawtooth', vol:0.04,  melody: [440,523,659,587,659,784,880,784,659,587,523,587,659,784,880,1046],bass: [110,110,165,165,131,131,196,196,147,147,220,220,165,165,247,247] }
 };
 
 function playBgmNote(freq, dur, type, vol) {
@@ -1406,7 +1736,7 @@ function setBgmMode(mode) {
   bgmTimer = setInterval(() => {
     if (!bgmEnabled || muted) return;
     const idx = bgmStep % track.melody.length;
-    playBgmNote(track.melody[idx], (track.tempo / 1000) * 0.85, actualMode === 'boss' ? 'sawtooth' : (actualMode === 'cosmic' ? 'square' : 'triangle'), actualMode === 'cosmic' ? 0.032 : 0.05);
+    playBgmNote(track.melody[idx], (track.tempo / 1000) * 0.85, track.wave || 'triangle', track.vol || 0.05);
     playBgmNote(track.bass[idx], (track.tempo / 1000) * 0.9, 'sine', 0.065);
     bgmStep++;
   }, track.tempo);
@@ -1905,7 +2235,8 @@ function sanitizeSave(raw) {
     achClaimed: raw.achClaimed && typeof raw.achClaimed === 'object' ? raw.achClaimed : {},
     questProg: { ...d.questProg, ...(raw.questProg || {}) },
     questClaimed: { ...d.questClaimed, ...(raw.questClaimed || {}) },
-    adminHideLb: Boolean(raw.adminHideLb)
+    adminHideLb: Boolean(raw.adminHideLb),
+    claimedGifts: raw.claimedGifts && typeof raw.claimedGifts === 'object' ? raw.claimedGifts : {}
   };
 }
 
@@ -1949,6 +2280,240 @@ async function testRtdbConnection() {
     return false;
   }
 }
+
+// ==================== SERVER EVENTS (2x XP / 2x KOIN) & GIFT INBOX ====================
+function isEvent2xXP() { return Date.now() < (Number(serverEvents.xp2xUntil) || 0); }
+function isEvent2xCoins() { return Date.now() < (Number(serverEvents.coin2xUntil) || 0); }
+function getXpMult() { return isEvent2xXP() ? 2 : 1; }
+function getCoinMult() { return isEvent2xCoins() ? 2 : 1; }
+
+function formatRemaining(untilMs) {
+  const diff = Math.max(0, Number(untilMs || 0) - Date.now());
+  if (diff <= 0) return 'Nonaktif';
+  if (diff > 1000 * 60 * 60 * 24 * 30) return 'Permanen';
+  const sec = Math.floor(diff / 1000);
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return d > 0 ? `${d}h ${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function updateEventUI() {
+  const xpOn = isEvent2xXP();
+  const cOn = isEvent2xCoins();
+  const strip = document.getElementById('eventBannerStrip');
+  if (strip) {
+    if (!xpOn && !cOn) {
+      strip.classList.add('hidden');
+      strip.innerHTML = '';
+    } else {
+      const chips = [];
+      if (xpOn) chips.push(`<span class="ev-chip xp">⚡ EVENT 2x XP • ${formatRemaining(serverEvents.xp2xUntil)}</span>`);
+      if (cOn) chips.push(`<span class="ev-chip coin">💰 EVENT 2x KOIN • ${formatRemaining(serverEvents.coin2xUntil)}</span>`);
+      strip.innerHTML = chips.join('');
+      strip.classList.remove('hidden');
+    }
+  }
+  const ax = document.getElementById('adminXpEventStatus');
+  const ac = document.getElementById('adminCoinEventStatus');
+  if (ax) {
+    ax.textContent = xpOn ? `⚡ 2x XP: AKTIF (${formatRemaining(serverEvents.xp2xUntil)})` : '⚡ 2x XP: Nonaktif';
+    ax.style.color = xpOn ? '#4ade80' : '#94a3b8';
+  }
+  if (ac) {
+    ac.textContent = cOn ? `💰 2x KOIN: AKTIF (${formatRemaining(serverEvents.coin2xUntil)})` : '💰 2x KOIN: Nonaktif';
+    ac.style.color = cOn ? '#facc15' : '#94a3b8';
+  }
+}
+
+async function fetchServerEvents() {
+  try {
+    const data = await rtdbFetchJson('balap_karung_events');
+    if (data && typeof data === 'object') {
+      serverEvents = {
+        xp2xUntil: Number(data.xp2xUntil) || 0,
+        coin2xUntil: Number(data.coin2xUntil) || 0,
+        updatedAt: Number(data.updatedAt) || 0,
+        by: String(data.by || '')
+      };
+    }
+    setCloudStatusUI(true, 'RTDB Online');
+  } catch (e) {}
+  updateEventUI();
+  if (activeTab === 'quests' && !document.getElementById('menuScreen').classList.contains('hidden')) renderQuests();
+}
+
+async function saveServerEvents(nextEvents) {
+  serverEvents = { ...serverEvents, ...nextEvents, updatedAt: Date.now(), by: currentUser ? currentUser.username : 'admin' };
+  updateEventUI();
+  try {
+    await rtdbFetchJson('balap_karung_events', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(serverEvents)
+    });
+    setCloudStatusUI(true, 'RTDB Online');
+    return true;
+  } catch (e) {
+    setCloudStatusUI(false, 'Offline');
+    return false;
+  }
+}
+
+function updateGiftBadges() {
+  const cnt = pendingGifts.length;
+  const dot = document.getElementById('uiGiftDot');
+  const ban = document.getElementById('menuGiftBanner');
+  const mcnt = document.getElementById('menuGiftCount');
+  if (dot) { dot.textContent = cnt > 9 ? '9+' : String(cnt); dot.classList.toggle('hidden', cnt === 0); }
+  if (ban) ban.classList.toggle('hidden', cnt === 0);
+  if (mcnt) mcnt.textContent = String(cnt);
+}
+
+async function fetchPendingGifts() {
+  if (!currentUser || currentUser.isGuest) { pendingGifts = []; updateGiftBadges(); return; }
+  const claimed = saveData.claimedGifts || {};
+  const list = [];
+  try {
+    const personal = await rtdbFetchJson(`balap_karung_gifts/${encodeURIComponent(currentUser.key)}`);
+    if (personal && typeof personal === 'object') {
+      Object.entries(personal).forEach(([id, g]) => {
+        if (g && Number(g.amount) > 0 && !claimed[id]) {
+          list.push({ id, scope: 'single', amount: Math.min(1000000, Math.round(Number(g.amount))), note: String(g.note || 'Hadiah dari Admin').slice(0, 60), from: String(g.from || 'Admin').slice(0, 20), createdAt: Number(g.createdAt) || 0 });
+        }
+      });
+    }
+  } catch (e) {}
+  try {
+    const glob = await rtdbFetchJson('balap_karung_global_gifts');
+    if (glob && typeof glob === 'object') {
+      Object.entries(glob).forEach(([id, g]) => {
+        if (g && Number(g.amount) > 0 && !claimed[id]) {
+          list.push({ id, scope: 'all', amount: Math.min(1000000, Math.round(Number(g.amount))), note: String(g.note || 'Hadiah Semua Pemain').slice(0, 60), from: String(g.from || 'Admin').slice(0, 20), createdAt: Number(g.createdAt) || 0 });
+        }
+      });
+    }
+  } catch (e) {}
+  list.sort((a, b) => b.createdAt - a.createdAt);
+  pendingGifts = list;
+  updateGiftBadges();
+  renderGiftModalList();
+}
+
+function renderGiftModalList() {
+  const wrap = document.getElementById('giftListWrap');
+  const btnAll = document.getElementById('btnClaimAllGifts');
+  if (!wrap) return;
+  if (!pendingGifts.length) {
+    wrap.innerHTML = `<div style="text-align:center; padding:16px; font-size:12px; color:var(--muted); background:rgba(7,11,20,0.55); border-radius:12px;">Belum ada hadiah baru. Cek lagi nanti ya!</div>`;
+    if (btnAll) btnAll.classList.add('hidden');
+    return;
+  }
+  if (btnAll) btnAll.classList.remove('hidden');
+  wrap.innerHTML = pendingGifts.map(g => `
+    <div class="gift-item">
+      <div style="min-width:0;">
+        <div style="font-weight:900; font-size:13px; color:var(--gold);">🪙 +${g.amount.toLocaleString('id-ID')} Koin <span class="badge ${g.scope === 'all' ? 'epic' : 'cyan'}">${g.scope === 'all' ? 'Semua' : 'Khusus'}</span></div>
+        <div style="font-size:11px; color:#e2e8f0; margin-top:2px;">${escHtml(g.note)}</div>
+        <div style="font-size:9.5px; color:var(--muted);">Dari: ${escHtml(g.from)}</div>
+      </div>
+      <button class="btn btn-green" style="padding:6px 11px; font-size:11px; flex-shrink:0;" data-claim-gift="${escHtml(g.id)}">Klaim</button>
+    </div>
+  `).join('');
+}
+
+function showGiftMsg(msg, isError = false) {
+  const el = document.getElementById('giftStatusMsg');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isError ? '#fca5a5' : '#86efac';
+  el.classList.remove('hidden');
+}
+
+function claimGiftById(giftId) {
+  const idx = pendingGifts.findIndex(g => g.id === giftId);
+  if (idx < 0) return 0;
+  const g = pendingGifts[idx];
+  if (!saveData.claimedGifts) saveData.claimedGifts = {};
+  if (saveData.claimedGifts[g.id]) return 0;
+  saveData.claimedGifts[g.id] = true;
+  saveData.coins += g.amount;
+  pendingGifts.splice(idx, 1);
+  return g.amount;
+}
+
+function populateAdminPlayerDropdown(arr) {
+  const sel = document.getElementById('adminGiftPlayerSelect');
+  if (!sel) return;
+  const names = Array.from(new Set((arr || []).map(x => x && x.username).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+  sel.innerHTML = `<option value="">-- Pilih (${names.length} pemain) --</option>` +
+    names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('');
+}
+
+async function adminLoadPlayers() {
+  try {
+    const data = await rtdbFetchJson('balap_karung_leaderboard');
+    const arr = (data && typeof data === 'object') ? Object.values(data).filter(x => x && x.username) : [];
+    lastLbCache = arr;
+    populateAdminPlayerDropdown(arr);
+    showAdminMsg(`✅ ${arr.length} pemain dimuat dari Leaderboard.`);
+  } catch (e) {
+    showAdminMsg('❌ Gagal memuat daftar pemain dari RTDB.', true);
+  }
+}
+
+async function adminSendCoinGift() {
+  if (!isAdminActive()) return;
+  const scope = document.getElementById('adminGiftScope').value;
+  const rawUser = document.getElementById('adminGiftUser').value.trim();
+  const amount = Math.round(Number(document.getElementById('adminGiftAmount').value) || 0);
+  const note = (document.getElementById('adminGiftNote').value.trim() || (scope === 'all' ? 'Hadiah Semua Pemain dari Admin!' : 'Hadiah Spesial dari Admin!')).slice(0, 60);
+
+  if (amount < 1 || amount > 1000000) {
+    showAdminMsg('❌ Jumlah koin harus antara 1 – 1.000.000.', true);
+    return;
+  }
+  if (scope === 'single' && !/^[a-zA-Z0-9_]{3,16}$/.test(rawUser)) {
+    showAdminMsg('❌ Masukkan username tujuan yang valid (3–16 huruf/angka/_).', true);
+    return;
+  }
+
+  const giftId = 'g_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  const payload = { amount, note, from: currentUser.username, createdAt: Date.now() };
+  const btn = document.getElementById('btnAdminSendGift');
+  if (btn) btn.disabled = true;
+  showAdminMsg('⏳ Mengirim koin ke Firebase RTDB...');
+
+  try {
+    if (scope === 'all') {
+      await rtdbFetchJson(`balap_karung_global_gifts/${encodeURIComponent(giftId)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      sfx.chest();
+      showAdminMsg(`🎉 Berhasil kirim +${amount.toLocaleString('id-ID')} koin ke SEMUA pemain!`);
+    } else {
+      const targetKey = rawUser.toLowerCase();
+      await rtdbFetchJson(`balap_karung_gifts/${encodeURIComponent(targetKey)}/${encodeURIComponent(giftId)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      sfx.chest();
+      showAdminMsg(`🎉 Berhasil kirim +${amount.toLocaleString('id-ID')} koin ke @${rawUser}!`);
+    }
+    document.getElementById('adminGiftNote').value = '';
+    await fetchPendingGifts();
+  } catch (e) {
+    showAdminMsg('❌ Gagal kirim! Pastikan Rules RTDB untuk node balap_karung_gifts & balap_karung_global_gifts sudah di-Publish.', true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 
 // Daftar hash SHA-256 & fallback non-HTTPS untuk akun admin bawaan (tanpa teks username polos)
 const BUILTIN_ADMIN_SHA256 = ['de5711573a48a99614f472005d35b4996454f8e119b71d526c7ee4cdbd3d6eeb'];
@@ -2146,8 +2711,37 @@ function updateHeaderUI() {
   document.getElementById('uiEndlessBest').textContent = (saveData.endlessBest || 0) + 'm';
   document.getElementById('uiTimeAtkBest').textContent = (saveData.timeAtkBest || 0) + 'm';
 
+  const xpNeed = Math.max(1, saveData.playerLevel * 120);
+  const xpBar = document.getElementById('uiXpBar');
+  if (xpBar) xpBar.style.width = Math.min(100, Math.round((saveData.xp / xpNeed) * 100)) + '%';
+
+  const chObj = getCharObj(saveData.selectedChar);
+  const skObj = getSkinObj(saveData.selectedSkin);
   const avCv = document.getElementById('uiAvatarCanvas');
-  if (avCv) renderPortraitToCanvas(avCv, getCharObj(saveData.selectedChar), getSkinObj(saveData.selectedSkin));
+  if (avCv) renderPortraitToCanvas(avCv, chObj, skObj);
+  const mhCv = document.getElementById('menuHeroCanvas');
+  if (mhCv) renderPortraitToCanvas(mhCv, chObj, skObj);
+
+  const hLbl = document.getElementById('heroCharLabel');
+  if (hLbl) hLbl.textContent = `${chObj.name} • ${skObj.name}`;
+  const hSt = document.getElementById('heroStarsTxt');
+  if (hSt) hSt.textContent = `⭐ ${getTotalStars()} Bintang`;
+  const hCh = document.getElementById('heroCharsTxt');
+  if (hCh) hCh.textContent = `🏃 ${(saveData.ownedChars||[]).length}/${CHARACTERS.length} Karakter`;
+  const hSk = document.getElementById('heroSkinsTxt');
+  if (hSk) hSk.textContent = `🎒 ${(saveData.ownedSkins||[]).length}/${SACK_SKINS.length} Skin`;
+  const lvNow = Math.min(LEVELS.length, saveData.unlockedLevel || 1);
+  const lvPct = Math.round((lvNow / LEVELS.length) * 100);
+  const hpLbl = document.getElementById('heroProgLbl');
+  const hpFill = document.getElementById('heroProgFill');
+  const hpPct = document.getElementById('heroProgPct');
+  if (hpLbl) hpLbl.textContent = saveData.tutorialDone ? `Lv.${lvNow}/${LEVELS.length}` : 'Tutorial';
+  if (hpFill) hpFill.style.width = (saveData.tutorialDone ? lvPct : 2) + '%';
+  if (hpPct) hpPct.textContent = saveData.tutorialDone ? `${lvPct}%` : '0%';
+  const qBtn = document.getElementById('btnQuickPlayLatest');
+  if (qBtn) qBtn.textContent = saveData.tutorialDone ? `▶ MAIN Lv.${lvNow}` : '▶ MULAI TUTORIAL';
+  updateEventUI();
+  updateGiftBadges();
 
   const tutDesc = document.getElementById('tutCardDesc');
   const tutBtn = document.getElementById('btnPlayTutorial');
@@ -2173,7 +2767,7 @@ function renderChapterBar() {
   let html = '';
   for (let ch = 1; ch <= 15; ch++) {
     const th = CHAPTER_THEMES[ch];
-    html += `<button class="ch-btn ${ch === activeChapter ? 'active' : ''} ${th.isNew ? 'new-ch' : ''}" data-ch="${ch}">${th.short}</button>`;
+    html += `<button class="ch-btn ${ch === activeChapter ? 'active' : ''} ${th.isNew ? 'new-ch' : ''}" data-ch="${ch}"><span class="ch-dot" style="background:${th.accent};"></span>${th.short}</button>`;
   }
   bar.innerHTML = html;
 }
@@ -2191,6 +2785,7 @@ function renderLevels() {
     if (ratio < 0.80) { diffCls = 'red'; diffTxt = 'Upgrade!'; }
     else if (ratio < 1.0) { diffCls = 'yellow'; diffTxt = 'Menantang'; }
     const skillObj = lv.boss ? (BOSS_SKILLS.find(s => s.id === lv.boss.skill) || BOSS_SKILLS[0]) : null;
+    const skillObj2 = (lv.boss && lv.boss.skill2 && lv.boss.skill2 !== lv.boss.skill) ? BOSS_SKILLS.find(s => s.id === lv.boss.skill2) : null;
     const th = CHAPTER_THEMES[lv.ch];
     return `
       <div class="card ${lv.boss ? 'boss' : ''} ${locked ? 'locked' : ''}">
@@ -2201,7 +2796,7 @@ function renderLevels() {
         <div style="font-size:13px; font-weight:900;">${escHtml(lv.name)}</div>
         <div style="font-size:11px; color:var(--muted); line-height:1.45;">
           📏 ${lv.dist}m • ⚡ Rek. CP: ${lv.recCP.toLocaleString('id-ID')}<br>
-          ${lv.boss ? `🔥 <b style="color:#facc15">${escHtml(lv.boss.name)}</b><br>🎯 Skill: ${escHtml(skillObj.label)}<br>` : ''}
+          ${lv.boss ? `🔥 <b style="color:#facc15">${escHtml(lv.boss.name)}</b><br>🎯 ${escHtml(skillObj.label)}${skillObj2 ? ' + ' + escHtml(skillObj2.label.split(' ')[0]) : ''}<br>` : ''}
           🎁 +${lv.rewardC} Koin • +${lv.rewardX} XP
         </div>
         <div style="font-size:13px; letter-spacing:1px;">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -2229,7 +2824,7 @@ function renderChars() {
     const cp = getPlayerCP(c.id);
     const upCost = (lvl) => lvl * 150;
     return `
-      <div class="card ${selected ? 'selected' : ''}">
+      <div class="card rarity-${c.rarity} ${selected ? 'selected' : ''}">
         <div style="display:flex; gap:10px; align-items:center;">
           <div class="char-portrait"><canvas width="96" height="96" data-char-id="${c.id}"></canvas></div>
           <div style="flex:1; min-width:0;">
@@ -2271,7 +2866,7 @@ function renderSkins() {
     const owned = saveData.ownedSkins.includes(s.id);
     const sel = saveData.selectedSkin === s.id;
     return `
-      <div class="card ${sel ? 'selected' : ''}">
+      <div class="card rarity-${s.rarity} ${sel ? 'selected' : ''}">
         <div style="display:flex; gap:10px; align-items:center;">
           <div class="skin-preview"><canvas width="80" height="80" data-skin-preview="${s.id}"></canvas></div>
           <div style="flex:1;">
@@ -2299,7 +2894,7 @@ function renderShop() {
     const isEq = eq.includes(p.id);
     const slotNum = eq.indexOf(p.id);
     return `
-      <div class="card ${isEq ? 'selected' : ''}">
+      <div class="card rarity-${p.rarity} ${isEq ? 'selected' : ''}">
         <div class="card-top">
           <span style="font-size:26px;">${p.icon}</span>
           <div style="display:flex; gap:4px; align-items:center;">${rarityBadge(p.rarity)}<span class="badge yellow">x${qty}</span></div>
@@ -2466,7 +3061,8 @@ function renderQuests() {
   const btnDaily = document.getElementById('btnClaimDaily');
   const descDaily = document.getElementById('dailyLoginDesc');
   btnDaily.disabled = claimedDaily;
-  btnDaily.textContent = claimedDaily ? '✅ Sudah Diklaim Hari Ini' : '🎁 Klaim +150 Koin & +50 XP';
+  const dC = 150 * getCoinMult(), dX = 50 * getXpMult();
+  btnDaily.textContent = claimedDaily ? '✅ Sudah Diklaim Hari Ini' : `🎁 Klaim +${dC} Koin & +${dX} XP`;
   descDaily.textContent = claimedDaily ? 'Kembali lagi besok untuk mengambil hadiah harian baru!' : 'Hadiah login harian siap diambil sekarang!';
 
   document.getElementById('questGrid').innerHTML = DAILY_QUESTS.map(q => {
@@ -2479,7 +3075,7 @@ function renderQuests() {
         <b>${escHtml(q.title)}</b>
         <div style="font-size:11.5px; color:var(--muted);">${escHtml(q.desc)}</div>
         <div class="quest-bar"><div class="quest-fill" style="width:${Math.round((prog / q.target) * 100)}%"></div></div>
-        <div style="font-size:11px; color:var(--gold);">🎁 +${q.rewardC} Koin • +${q.rewardX} XP</div>
+        <div style="font-size:11px; color:var(--gold);">🎁 +${q.rewardC * getCoinMult()} Koin${isEvent2xCoins()?' (2x)':''} • +${q.rewardX * getXpMult()} XP${isEvent2xXP()?' (2x)':''}</div>
         <button class="btn ${claimed ? 'btn-secondary' : (done ? 'btn-green' : 'btn-secondary')}" data-claim-quest="${q.id}" ${(!done || claimed) ? 'disabled' : ''}>
           ${claimed ? '✅ Diklaim' : (done ? '🎁 Klaim Hadiah' : 'Belum Selesai')}
         </button>
@@ -2882,13 +3478,17 @@ function startRace(levelObj) {
       racers.push({
         isPlayer: false, isBoss,
         isPocong: Boolean(isBoss && levelObj.boss && levelObj.boss.isPocong),
+        bossForm: isBoss && levelObj.boss ? (levelObj.boss.form || 'normal') : 'normal',
+        bossColor: isBoss && levelObj.boss ? (levelObj.boss.color || '#ef4444') : '#3b82f6',
         bossSkill: isBoss && levelObj.boss ? (levelObj.boss.skill || 'pisang') : 'pisang',
+        bossSkill2: isBoss && levelObj.boss ? (levelObj.boss.skill2 || levelObj.boss.skill || 'pisang') : 'pisang',
+        skillCastCount: 0,
         name: aiNames[i],
-        charObj: isBoss ? { ...CHARACTERS[6], color: levelObj.boss.color, eyeStyle: 'sharp', browStyle: 'angry', mouthStyle: 'serious', accessory: 'crown' } : aiChars[i % aiChars.length],
-        skinObj: isBoss ? SACK_SKINS[5] : aiSkins[i % aiSkins.length],
+        charObj: isBoss && levelObj.boss && levelObj.boss.char ? levelObj.boss.char : aiChars[i % aiChars.length],
+        skinObj: isBoss && levelObj.boss && levelObj.boss.skinId ? getSkinObj(levelObj.boss.skinId) : aiSkins[i % aiSkins.length],
         x: 0, lane: i % 3, laneY: i % 3, z: 0, vz: 0, vx: 0, scaleX: 1, scaleY: 1,
         baseSpd: 278 * spdScale, jumpPow: 390,
-        stun: 0, hopTimer: 0.18 + i * 0.12, throwTimer: 3.0, rage: false,
+        stun: 0, hopTimer: 0.18 + i * 0.12, throwTimer: 2.8, rage: false,
         finished: false, finishTime: 0
       });
     }
@@ -2915,6 +3515,7 @@ function startRace(levelObj) {
     freezeTimer: 0,
     fogTimer: 0,
     windTimer: 0,
+    frostTimer: 0,
     collectedCoins: 0,
     spawnCursorX: 350,
     over: false,
@@ -2985,7 +3586,15 @@ function startRace(levelObj) {
     }
   });
 
-  setBgmMode(levelObj.boss ? 'boss' : (mode === 'endless' ? 'cosmic' : 'race'));
+  const autoTrack = levelObj.boss
+    ? (levelObj.ch >= 14 ? 'final' : 'boss')
+    : (mode === 'endless' ? 'cosmic'
+      : (mode === 'timeattack' ? 'arcade'
+        : (levelObj.ch === 5 || levelObj.ch === 6 ? 'spooky'
+          : (levelObj.ch === 11 ? 'beach'
+            : (levelObj.ch === 14 ? 'cyber'
+              : (levelObj.ch === 1 ? 'gamelan' : 'race'))))));
+  setBgmMode(autoTrack);
   rafId = requestAnimationFrame(gameLoop);
 }
 
@@ -3039,7 +3648,8 @@ function playerJump() {
   const staFactor = p.stamina > 12 ? 1.0 : 0.64;
   const turboMult = p.rocket > 0 ? 1.78 : (p.turbo > 0 ? 1.48 : 1.0);
   const comboMult = 1 + (p.combo - 1) * 0.06;
-  p.vx = p.baseSpd * endlessScale * staFactor * turboMult * comboMult;
+  const frostSlow = (race.frostTimer > 0 && p.rocket <= 0 && p.star <= 0 && !(isAdminActive() && adminGodMode)) ? 0.76 : 1.0;
+  p.vx = p.baseSpd * endlessScale * staFactor * turboMult * comboMult * frostSlow;
   p.vz = p.jumpPow * (p.spring > 0 ? 1.42 : 1.0);
   p.scaleX = 0.84; p.scaleY = 1.22;
   if (p.star <= 0 && !(isAdminActive() && adminGodMode)) p.stamina = Math.max(0, p.stamina - 7.5);
@@ -3136,29 +3746,68 @@ function damagePlayer(msg) {
 
 function castBossSkill(boss) {
   const p = race.racers[0];
-  const sk = boss.bossSkill || 'pisang';
+  boss.skillCastCount = (boss.skillCastCount || 0) + 1;
+  // Saat Mode Amuk, bos bergantian memakai jurus utama & jurus kedua!
+  const sk = (boss.rage && boss.bossSkill2 && boss.skillCastCount % 2 === 0) ? boss.bossSkill2 : (boss.bossSkill || 'pisang');
   const targetLane = p.lane;
+
   if (sk === 'petir') {
     sfx.thunder();
     triggerBossAlert(`⚡ ${boss.name}: SAMBARAN PETIR!`);
-    race.warnings.push({ x: p.x + 190, lane: targetLane, t: 0.72, kind: 'petir' });
+    race.warnings.push({ x: p.x + 195, lane: targetLane, t: 0.74, kind: 'petir' });
+    if (boss.rage) {
+      const alt = (targetLane + 1) % 3;
+      race.warnings.push({ x: p.x + 280, lane: alt, t: 0.85, kind: 'petir' });
+    }
   } else if (sk === 'api') {
     triggerBossAlert(`🔥 ${boss.name}: BOLA API!`);
-    race.projectiles.push({ x: p.x + 560, lane: targetLane, vx: -340, kind: 'api', hit: false });
+    race.projectiles.push({ x: p.x + 560, lane: targetLane, vx: -345, kind: 'api', hit: false });
+    if (boss.rage) {
+      race.projectiles.push({ x: p.x + 690, lane: (targetLane + 2) % 3, vx: -345, kind: 'api', hit: false });
+    }
   } else if (sk === 'kabut') {
     triggerBossAlert(`🌫️ ${boss.name}: KABUT HANTU!`);
     race.fogTimer = 2.8;
     race.warnings.push({ x: p.x + 300, lane: targetLane, t: 0.75, kind: 'pisang' });
   } else if (sk === 'angin') {
-    triggerBossAlert(`💨 ${boss.name}: ANGIN KENCANG!`);
-    race.windTimer = 2.2;
-    if (p.shield <= 0 && p.rocket <= 0 && p.star <= 0) {
+    triggerBossAlert(`💨 ${boss.name}: ANGIN TOPAN!`);
+    race.windTimer = 2.4;
+    if (p.shield <= 0 && p.rocket <= 0 && p.star <= 0 && !(isAdminActive() && adminGodMode)) {
       p.vx = Math.max(0, p.vx - 95);
       addPopup(p.x, p.lane, '💨 TERHEMPAS!', '#bae6fd');
     }
+  } else if (sk === 'beku') {
+    beep(680, 0.14, 'triangle', 0.14);
+    triggerBossAlert(`❄️ ${boss.name}: BADAI ES!`);
+    race.frostTimer = 2.6;
+    race.projectiles.push({ x: p.x + 540, lane: targetLane, vx: -310, kind: 'ice', hit: false });
+  } else if (sk === 'laser') {
+    beep(880, 0.12, 'sawtooth', 0.12);
+    triggerBossAlert(`🔫 ${boss.name}: LASER CYBER!`);
+    race.warnings.push({ x: p.x + 210, lane: targetLane, t: 0.78, kind: 'laser' });
+  } else if (sk === 'bom') {
+    beep(240, 0.12, 'square', 0.13);
+    triggerBossAlert(`💣 ${boss.name}: BOM KARUNG!`);
+    race.warnings.push({ x: p.x + 240, lane: targetLane, t: 0.82, kind: 'bom' });
+  } else if (sk === 'gelombang') {
+    beep(310, 0.16, 'sine', 0.15);
+    triggerBossAlert(`🌊 ${boss.name}: OMBAK PASANG!`);
+    const safeLane = (targetLane + 1) % 3;
+    [0, 1, 2].forEach(l => {
+      if (l !== safeLane) race.projectiles.push({ x: p.x + 590, lane: l, vx: -290, kind: 'wave', hit: false });
+    });
+  } else if (sk === 'teleport') {
+    beep(540, 0.12, 'sine', 0.14);
+    triggerBossAlert(`🌀 ${boss.name}: TELEPORT KILAT!`);
+    addFx(boss.x, boss.lane, 12, '#c084fc', 'spark', 20);
+    boss.x += 120;
+    boss.lane = (boss.lane + 1) % 3;
+    addFx(boss.x, boss.lane, 12, '#e879f9', 'spark', 20);
+    race.warnings.push({ x: p.x + 290, lane: targetLane, t: 0.72, kind: 'cone' });
   } else {
-    triggerBossAlert(`🍌 ${boss.name}: PISANG MISTIS!`);
-    race.warnings.push({ x: p.x + 310, lane: targetLane, t: 0.72, kind: 'pisang' });
+    triggerBossAlert(`🍌 ${boss.name}: HUJAN PISANG!`);
+    race.warnings.push({ x: p.x + 290, lane: targetLane, t: 0.72, kind: 'pisang' });
+    race.warnings.push({ x: p.x + 370, lane: (targetLane + 1) % 3, t: 0.82, kind: 'pisang' });
   }
 }
 
@@ -3173,6 +3822,7 @@ function updateRace(dt) {
   if (race.freezeTimer > 0) race.freezeTimer = Math.max(0, race.freezeTimer - dt);
   if (race.fogTimer > 0) race.fogTimer = Math.max(0, race.fogTimer - dt);
   if (race.windTimer > 0) race.windTimer = Math.max(0, race.windTimer - dt);
+  if (race.frostTimer > 0) race.frostTimer = Math.max(0, race.frostTimer - dt);
 
   // Endless / Time Attack dynamic chunk spawning & pruning
   if (race.mode === 'endless' || race.mode === 'timeattack') {
@@ -3202,6 +3852,16 @@ function updateRace(dt) {
       if (w.kind === 'petir') {
         race.fx.push({ x: w.x, lane: w.lane, z: 0, vx: 0, vz: 0, life: 0.35, maxLife: 0.35, color: '#fef08a', size: 0, kind: 'bolt' });
         if (Math.abs(p.x - w.x) < 42 && Math.abs(p.laneY - w.lane) < 0.45) damagePlayer('⚡ TERSAMBAR!');
+      } else if (w.kind === 'laser') {
+        sfx.thunder();
+        race.fx.push({ x: w.x, lane: w.lane, z: 12, vx: 0, vz: 0, life: 0.32, maxLife: 0.32, color: '#22d3ee', size: 0, kind: 'laser' });
+        if (Math.abs(p.laneY - w.lane) < 0.42 && p.z < 40) damagePlayer('🔫 KENA LASER!');
+      } else if (w.kind === 'bom') {
+        sfx.hit();
+        addFx(w.x, w.lane, 16, '#fb923c', 'spark', 16);
+        if (Math.abs(p.x - w.x) < 55 && Math.abs(p.laneY - w.lane) < 0.48 && p.z < 48) damagePlayer('💣 KENA BOM!');
+      } else if (w.kind === 'cone') {
+        race.obstacles.push({ x: w.x, lane: w.lane, yLane: w.lane, type: 'cone', dir: 1, vx: 0, hit: false });
       } else {
         race.obstacles.push({ x: w.x, lane: w.lane, yLane: w.lane, type: 'banana', dir: 1, vx: 0, hit: false });
       }
@@ -3213,9 +3873,10 @@ function updateRace(dt) {
   for (let i = race.projectiles.length - 1; i >= 0; i--) {
     const pr = race.projectiles[i];
     pr.x += pr.vx * timeFreezeMult * dt;
-    if (!pr.hit && Math.abs(pr.x - p.x) < 28 && Math.abs(pr.lane - p.laneY) < 0.45 && p.z < 46) {
+    if (!pr.hit && Math.abs(pr.x - p.x) < 30 && Math.abs(pr.lane - p.laneY) < 0.45 && p.z < 46) {
       pr.hit = true;
-      damagePlayer('🔥 TERKENA API!');
+      const msg = pr.kind === 'ice' ? '❄️ BEKU!' : (pr.kind === 'wave' ? '🌊 TERSAPU OMBAK!' : '🔥 TERKENA API!');
+      damagePlayer(msg);
     }
     if (pr.hit || pr.x < p.x - 450) race.projectiles.splice(i, 1);
   }
@@ -3306,12 +3967,13 @@ function updateRace(dt) {
         }
         if (Math.abs(co.x - r.x) < 34 && Math.abs(co.lane - r.laneY) < 0.55) {
           co.taken = true;
-          const gain = race.mode === 'endless' ? 6 : 5;
+          const cMul = getCoinMult();
+          const gain = (race.mode === 'endless' ? 6 : 5) * cMul;
           race.collectedCoins += gain;
           ensureDailyReset();
           saveData.questProg.coins = (saveData.questProg.coins || 0) + gain;
           sfx.coin();
-          addPopup(r.x, r.lane, `+${gain} 🪙`, '#facc15');
+          addPopup(r.x, r.lane, cMul > 1 ? `+${gain} 🪙 2x!` : `+${gain} 🪙`, '#facc15');
           addFx(co.x, co.lane, 5, '#fde047', 'spark', 12);
         }
       }
@@ -3352,11 +4014,13 @@ function finishRace() {
   let earnedC = race.collectedCoins, earnedX = 0, emoji = '🏆', title = '', sub = '', tip = '', showNext = false, showUp = false;
 
   const godRun = isAdminActive() && adminGodMode;
+  const cMul = getCoinMult();
+  const xMul = getXpMult();
   if (race.mode === 'endless') {
     const isRec = !godRun && distM > (saveData.endlessBest || 0);
     if (isRec) saveData.endlessBest = distM;
-    earnedC += Math.round(distM * 0.45);
-    earnedX = Math.round(distM * 0.25);
+    earnedC += Math.round(distM * 0.45) * cMul;
+    earnedX = Math.round(distM * 0.25) * xMul;
     emoji = isRec ? '🌟' : '♾️';
     title = isRec ? `REKOR BARU: ${distM}m!` : `ENDLESS SELESAI: ${distM}m`;
     sub = `Waktu ${race.time.toFixed(1)} dtk • Koin Lintasan +${race.collectedCoins}`;
@@ -3365,8 +4029,8 @@ function finishRace() {
   } else if (race.mode === 'timeattack') {
     const isRec = !godRun && distM > (saveData.timeAtkBest || 0);
     if (isRec) saveData.timeAtkBest = distM;
-    earnedC += Math.round(distM * 0.52);
-    earnedX = Math.round(distM * 0.28);
+    earnedC += Math.round(distM * 0.52) * cMul;
+    earnedX = Math.round(distM * 0.28) * xMul;
     emoji = '⏱️';
     title = isRec ? `REKOR 60 DTK: ${distM}m!` : `TIME ATTACK: ${distM}m`;
     sub = `Jarak terjauh 60 detik • Koin Lintasan +${race.collectedCoins}`;
@@ -3375,8 +4039,8 @@ function finishRace() {
   } else {
     const rank = 1 + race.racers.filter(r => !r.isPlayer && (r.finished || r.x > p.x)).length;
     const won = rank === 1 || race.mode === 'tutorial';
-    earnedC += (won ? lv.rewardC : Math.round(lv.rewardC * 0.35));
-    earnedX = won ? lv.rewardX : Math.round(lv.rewardX * 0.4);
+    earnedC += (won ? lv.rewardC : Math.round(lv.rewardC * 0.35)) * cMul;
+    earnedX = (won ? lv.rewardX : Math.round(lv.rewardX * 0.4)) * xMul;
     if (race.mode === 'tutorial') {
       saveData.tutorialDone = true;
       emoji = '🎓'; title = 'TUTORIAL SELESAI!';
@@ -3408,8 +4072,8 @@ function finishRace() {
   document.getElementById('resEmoji').textContent = emoji;
   document.getElementById('resTitle').textContent = title;
   document.getElementById('resSubtitle').textContent = sub;
-  document.getElementById('resCoins').textContent = '+' + earnedC.toLocaleString('id-ID');
-  document.getElementById('resXp').textContent = '+' + earnedX;
+  document.getElementById('resCoins').textContent = '+' + earnedC.toLocaleString('id-ID') + (cMul > 1 ? ' (2x!)' : '');
+  document.getElementById('resXp').textContent = '+' + earnedX + (xMul > 1 ? ' (2x!)' : '');
   document.getElementById('resCombo').textContent = 'x' + p.maxCombo;
   document.getElementById('resTip').textContent = tip;
   document.getElementById('btnNextLevel').classList.toggle('hidden', !showNext);
@@ -3674,14 +4338,28 @@ function drawRace() {
   // Warnings
   for (const w of race.warnings) {
     const sx = w.x - camX, sy = laneCenterY(w.lane);
-    ctx.fillStyle = w.kind === 'petir' ? 'rgba(250,204,21,0.38)' : 'rgba(239,68,68,0.36)';
-    ctx.beginPath(); ctx.ellipse(sx, sy, 38, 16, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = w.kind === 'petir' ? '#fef08a' : '#f87171'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
-    ctx.strokeText(w.kind === 'petir' ? '⚡ AWAS PETIR!' : '⚠️ AWAS!', sx, sy - 18);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillText(w.kind === 'petir' ? '⚡ AWAS PETIR!' : '⚠️ AWAS!', sx, sy - 18);
+    if (w.kind === 'laser') {
+      ctx.fillStyle = 'rgba(34,211,238,0.22)';
+      ctx.fillRect(0, sy - 14, W, 28);
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.setLineDash([12, 8]);
+      ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(W, sy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
+      ctx.strokeText('🔫 AWAS LASER!', W * 0.5, sy - 16);
+      ctx.fillStyle = '#67e8f9';
+      ctx.fillText('🔫 AWAS LASER!', W * 0.5, sy - 16);
+    } else {
+      const lbl = w.kind === 'petir' ? '⚡ AWAS PETIR!' : (w.kind === 'bom' ? '💣 AWAS BOM!' : '⚠️ AWAS!');
+      ctx.fillStyle = w.kind === 'petir' ? 'rgba(250,204,21,0.38)' : (w.kind === 'bom' ? 'rgba(249,115,22,0.42)' : 'rgba(239,68,68,0.36)');
+      ctx.beginPath(); ctx.ellipse(sx, sy, w.kind === 'bom' ? 46 : 38, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = w.kind === 'petir' ? '#fef08a' : (w.kind === 'bom' ? '#fb923c' : '#f87171'); ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
+      ctx.strokeText(lbl, sx, sy - 18);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText(lbl, sx, sy - 18);
+    }
   }
 
   // Pickups (Endless / Time Attack)
@@ -3727,14 +4405,14 @@ function drawRace() {
     drawObstacle(ctx, sx, sy, ob, race.time);
   }
 
-  // Boss Fireball Projectiles
+  // Boss Projectiles (Fireball, Ice Shard, Ocean Wave)
   for (const pr of race.projectiles) {
     const sx = pr.x - camX, sy = laneCenterY(pr.lane) - 14;
-    ctx.fillStyle = 'rgba(254,240,138,0.52)';
+    ctx.fillStyle = pr.kind === 'ice' ? 'rgba(186,230,253,0.62)' : (pr.kind === 'wave' ? 'rgba(56,189,248,0.55)' : 'rgba(254,240,138,0.52)');
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('🔥', sx, sy + 9);
+    ctx.fillText(pr.kind === 'ice' ? '❄️' : (pr.kind === 'wave' ? '🌊' : '🔥'), sx, sy + 9);
   }
 
   // Racers sorted by lane depth
@@ -3760,10 +4438,20 @@ function drawRace() {
 
     ctx.save();
     ctx.translate(sx, jumpY + 12);
-    ctx.scale(r.scaleX, r.scaleY);
+    const bossScale = r.isBoss ? 1.13 : 1.0;
+    ctx.scale(r.scaleX * bossScale, r.scaleY * bossScale);
     if (r.isPlayer && r.invuln > 0 && Math.floor(race.time * 16) % 2 === 0) ctx.globalAlpha = 0.52;
 
-    if (r.isPocong) {
+    if (r.isBoss && !r.isPocong) {
+      // Unique boss aura ring by boss color/form
+      ctx.strokeStyle = r.rage ? '#ef4444' : (r.bossColor || '#facc15');
+      ctx.lineWidth = 2.5;
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath(); ctx.arc(0, -24, 28 + Math.sin(race.time * 8) * 2, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    if (r.isPocong || r.bossForm === 'pocong') {
       ctx.strokeStyle = r.rage ? '#ef4444' : '#a7f3d0'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(0, -28, 30, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#f8fafc';
@@ -3776,12 +4464,48 @@ function drawRace() {
       ctx.fillStyle = r.rage ? '#ef4444' : '#10b981';
       ctx.beginPath(); ctx.arc(-2, -47, 2.3, 0, Math.PI * 2); ctx.arc(5, -47, 2.3, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(1.5, -39, 3, 4, 0, 0, Math.PI * 2); ctx.fill();
-    } else {
+    } else if (r.bossForm === 'ghost') {
+      // Floating spectral ghost boss
+      const bob = Math.sin(race.time * 6) * 4;
+      ctx.save(); ctx.translate(0, bob);
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = r.bossColor || '#2dd4bf';
+      ctx.beginPath();
+      ctx.moveTo(-17, -34); ctx.lineTo(17, -34); ctx.lineTo(19, 2);
+      ctx.lineTo(9, -5); ctx.lineTo(0, 3); ctx.lineTo(-9, -5); ctx.lineTo(-19, 2);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+      drawCharacterHead(ctx, 0, -45, 13, r.charObj, { stunned: r.stun > 0, rage: r.rage, isBoss: false });
+      ctx.restore();
+    } else if (r.bossForm === 'robot') {
+      // Cyber Mecha boss with glowing antenna & visor
       drawSackPattern(ctx, -16, -34, 32, 36, r.skinObj);
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(0, -68); ctx.stroke();
+      ctx.fillStyle = r.rage ? '#ef4444' : '#22d3ee';
+      ctx.beginPath(); ctx.arc(0, -70, 3.5, 0, Math.PI * 2); ctx.fill();
+      drawCharacterHead(ctx, 0, -45, 13, r.charObj, { stunned: r.stun > 0, rage: r.rage, isBoss: false });
+    } else {
+      // Normal, Magma, Ice, or Legend boss (with special flair!)
+      if (r.bossForm === 'legend') {
+        // Golden/Cosmic wing silhouettes behind sack
+        ctx.fillStyle = r.bossColor || '#facc15';
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath(); ctx.moveTo(-14, -26); ctx.lineTo(-34, -42); ctx.lineTo(-28, -16); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(14, -26);  ctx.lineTo(34, -42);  ctx.lineTo(28, -16);  ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      drawSackPattern(ctx, -16, -34, 32, 36, r.skinObj);
+      if (r.bossForm === 'magma') {
+        // Fiery horns
+        ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-9, -54); ctx.lineTo(-15, -67); ctx.lineTo(-4, -57); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(9, -54);  ctx.lineTo(15, -67);  ctx.lineTo(4, -57);  ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
       drawCharacterHead(ctx, 0, -45, 13, r.charObj, {
         stunned: r.stun > 0,
         rage: r.rage,
-        isBoss: r.isBoss,
+        isBoss: r.bossForm === 'legend' || r.bossForm === 'ice',
         blink: Math.sin(race.time * 2 + (r.isPlayer ? 0 : 2)) > 0.97
       });
     }
@@ -3810,6 +4534,11 @@ function drawRace() {
       ctx.moveTo(sx + 8, 0); ctx.lineTo(sx - 10, sy * 0.4);
       ctx.lineTo(sx + 10, sy * 0.65); ctx.lineTo(sx, sy + 12);
       ctx.stroke();
+    } else if (f.kind === 'laser') {
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillRect(0, sy - 11, W, 22);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, sy - 4, W, 8);
     } else {
       ctx.fillStyle = f.color;
       ctx.beginPath(); ctx.arc(sx, sy, f.size * alpha, 0, Math.PI * 2); ctx.fill();
@@ -3842,9 +4571,13 @@ function drawRace() {
     ctx.globalAlpha = 1;
   }
 
-  // Fog overlay from Boss
+  // Fog & Frost overlays from Boss
   if (race.fogTimer > 0) {
     ctx.fillStyle = 'rgba(203,213,225,0.48)';
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (race.frostTimer > 0) {
+    ctx.fillStyle = 'rgba(125,211,252,0.22)';
     ctx.fillRect(0, 0, W, H);
   }
 
@@ -3905,6 +4638,8 @@ function drawRace() {
   if (p.spring > 0) buffs.push(`👟 ${p.spring.toFixed(1)}s`);
   if (p.star > 0) buffs.push(`✨ ${p.star.toFixed(1)}s`);
   if (race.freezeTimer > 0) buffs.push(`❄️ ${race.freezeTimer.toFixed(1)}s`);
+  if (isEvent2xXP()) buffs.push('⚡ 2x XP');
+  if (isEvent2xCoins()) buffs.push('💰 2x KOIN');
   document.getElementById('activeBuffs').innerHTML = buffs.map(b => `<span class="buff-chip">${b}</span>`).join('');
 }
 
@@ -3955,6 +4690,8 @@ function enterGame(accountObj, syncText, isGuest = false) {
   setBgmMode('menu');
   updateAdminUI();
   refreshMenu();
+  fetchServerEvents();
+  fetchPendingGifts();
 
   if (!saveData.tutorialDone && !isGuest) {
     document.getElementById('tutPromptModal').classList.remove('hidden');
@@ -4171,6 +4908,8 @@ function bootApp() {
   document.getElementById('btnManualSave').addEventListener('click', async () => {
     await persistSave(true);
     if (currentUser && !currentUser.isGuest) await checkAdminStatus(currentUser.key);
+    await fetchServerEvents();
+    await fetchPendingGifts();
     beep(620, 0.09);
   });
   document.getElementById('btnOpenHelp').addEventListener('click', () => document.getElementById('helpModal').classList.remove('hidden'));
@@ -4179,6 +4918,9 @@ function bootApp() {
     try { localStorage.removeItem('bk_active_session_v1'); } catch (e) {}
     currentUser = null;
     adminGodMode = false;
+    pendingGifts = [];
+    updateGiftBadges();
+    document.getElementById('giftModal').classList.add('hidden');
     document.getElementById('adminModal').classList.add('hidden');
     document.getElementById('btnOpenAdmin').classList.add('hidden');
     document.getElementById('uiAdminCrown').classList.add('hidden');
@@ -4270,7 +5012,7 @@ function bootApp() {
       const q = DAILY_QUESTS.find(x => x.id === claimQ.dataset.claimQuest);
       ensureDailyReset();
       if (q && (saveData.questProg[q.id] || 0) >= q.target && !saveData.questClaimed[q.id]) {
-        saveData.questClaimed[q.id] = true; saveData.coins += q.rewardC; addXP(q.rewardX);
+        saveData.questClaimed[q.id] = true; saveData.coins += q.rewardC * getCoinMult(); addXP(q.rewardX * getXpMult());
         sfx.win(); persistSave(); refreshMenu();
       }
       return;
@@ -4293,26 +5035,125 @@ function bootApp() {
   });
 
   document.getElementById('bgmSelect').addEventListener('change', e => {
+    if (e.target.value === 'custom' && !customAudioEl) {
+      e.target.value = 'auto';
+      bgmChoice = 'auto';
+      document.getElementById('musicStatusTxt').textContent = 'Pilih file audio dulu lewat tombol 📁 Pilih MP3/WAV.';
+      return;
+    }
     bgmChoice = e.target.value;
     document.getElementById('musicStatusTxt').textContent = 'Aktif: ' + e.target.options[e.target.selectedIndex].text;
     setBgmMode(race ? (race.level.boss ? 'boss' : 'race') : 'menu');
   });
-  document.getElementById('customAudioInput').addEventListener('change', e => {
-    const file = e.target.files && e.target.files[0];
+  const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB
+  const ALLOWED_AUDIO_EXT = /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i;
+  const ALLOWED_AUDIO_MIME = /^(audio\/(mpeg|mp3|wav|x-wav|wave|ogg|mp4|x-m4a|m4a|aac|flac|webm)|video\/webm)$/i;
+
+  function hasValidAudioHeader(bytes) {
+    if (!bytes || bytes.length < 4) return false;
+    const b0 = bytes[0], b1 = bytes[1], b2 = bytes[2], b3 = bytes[3];
+    // ID3 (MP3)
+    if (b0 === 0x49 && b1 === 0x44 && b2 === 0x33) return true;
+    // MPEG ADTS / MP3 frame sync (0xFF, top 3 bits 111)
+    if (b0 === 0xFF && (b1 & 0xE0) === 0xE0) return true;
+    // RIFF....WAVE (WAV)
+    if (bytes.length >= 12 && b0 === 0x52 && b1 === 0x49 && b2 === 0x46 && b3 === 0x46 &&
+        bytes[8] === 0x57 && bytes[9] === 0x41 && bytes[10] === 0x56 && bytes[11] === 0x45) return true;
+    // OggS (OGG)
+    if (b0 === 0x4F && b1 === 0x67 && b2 === 0x67 && b3 === 0x53) return true;
+    // fLaC (FLAC)
+    if (b0 === 0x66 && b1 === 0x4C && b2 === 0x61 && b3 === 0x43) return true;
+    // ....ftyp (M4A/MP4 audio)
+    if (bytes.length >= 8 && bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) return true;
+    // EBML header (WebM audio)
+    if (b0 === 0x1A && b1 === 0x45 && b2 === 0xDF && b3 === 0xA3) return true;
+    return false;
+  }
+
+  function resetCustomAudioToAuto(msg) {
+    if (customAudioEl) {
+      try { customAudioEl.pause(); customAudioEl.removeAttribute('src'); customAudioEl.load(); } catch (err) {}
+      customAudioEl = null;
+    }
+    if (customAudioUrl) {
+      try { URL.revokeObjectURL(customAudioUrl); } catch (err) {}
+      customAudioUrl = '';
+    }
+    bgmChoice = 'auto';
+    const sel = document.getElementById('bgmSelect');
+    if (sel) sel.value = 'auto';
+    const st = document.getElementById('musicStatusTxt');
+    if (st) st.textContent = msg;
+    setBgmMode(race ? (race.level.boss ? 'boss' : 'race') : 'menu');
+  }
+
+  document.getElementById('customAudioInput').addEventListener('change', async e => {
+    const inputEl = e.target;
+    const file = inputEl.files && inputEl.files[0];
     if (!file) return;
-    if (customAudioEl) customAudioEl.pause();
-    customAudioEl = new Audio(URL.createObjectURL(file));
-    customAudioEl.loop = true; customAudioEl.volume = 0.5;
+    const st = document.getElementById('musicStatusTxt');
+    const safeName = String(file.name || 'audio').slice(0, 48);
+
+    if (!ALLOWED_AUDIO_EXT.test(file.name || '')) {
+      inputEl.value = '';
+      if (st) st.textContent = '❌ Ditolak: hanya file audio (MP3/WAV/OGG/M4A/AAC/FLAC/WebM).';
+      return;
+    }
+    if (file.type && !ALLOWED_AUDIO_MIME.test(file.type)) {
+      inputEl.value = '';
+      if (st) st.textContent = '❌ Ditolak: tipe file bukan audio yang valid.';
+      return;
+    }
+    if (file.size <= 0 || file.size > MAX_AUDIO_BYTES) {
+      inputEl.value = '';
+      if (st) st.textContent = '❌ Ditolak: ukuran file harus antara 1 B – 15 MB.';
+      return;
+    }
+
+    let okHeader = false;
+    try {
+      const buf = await file.slice(0, 12).arrayBuffer();
+      okHeader = hasValidAudioHeader(new Uint8Array(buf));
+    } catch (err) {
+      okHeader = false;
+    }
+    if (!okHeader) {
+      inputEl.value = '';
+      if (st) st.textContent = '❌ Ditolak: isi file tidak sesuai format audio asli.';
+      return;
+    }
+
+    if (customAudioEl) {
+      try { customAudioEl.pause(); customAudioEl.removeAttribute('src'); customAudioEl.load(); } catch (err) {}
+      customAudioEl = null;
+    }
+    if (customAudioUrl) {
+      try { URL.revokeObjectURL(customAudioUrl); } catch (err) {}
+      customAudioUrl = '';
+    }
+
+    const url = URL.createObjectURL(file);
+    customAudioUrl = url;
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.loop = true;
+    audio.volume = 0.5;
+    audio.addEventListener('error', () => {
+      inputEl.value = '';
+      resetCustomAudioToAuto('❌ File audio rusak/tidak didukung — kembali ke Otomatis.');
+    }, { once: true });
+    audio.src = url;
+    customAudioEl = audio;
     bgmChoice = 'custom';
     document.getElementById('bgmSelect').value = 'custom';
-    document.getElementById('musicStatusTxt').textContent = 'Lagu Sendiri: ' + file.name;
+    if (st) st.textContent = 'Lagu Sendiri (Lokal): ' + safeName;
     setBgmMode(race ? (race.level.boss ? 'boss' : 'race') : 'menu');
   });
 
   document.getElementById('btnClaimDaily').addEventListener('click', () => {
     const t = todayStr();
     if (saveData.lastDailyClaim === t) return;
-    saveData.lastDailyClaim = t; saveData.coins += 150; addXP(50);
+    saveData.lastDailyClaim = t; saveData.coins += 150 * getCoinMult(); addXP(50 * getXpMult());
     sfx.win(); persistSave(); refreshMenu();
   });
 
@@ -4504,6 +5345,118 @@ function bootApp() {
     showAdminMsg('⚠️ Progres akun ini sudah direset ke awal.');
   });
 
+  // Quick Play & Upgrade inside Menu Hero Strip
+  document.getElementById('btnQuickPlayLatest').addEventListener('click', () => {
+    if (!saveData.tutorialDone) { startRace(TUTORIAL_LEVEL); return; }
+    const lv = LEVELS.find(l => l.id === Math.min(LEVELS.length, saveData.unlockedLevel || 1)) || LEVELS[0];
+    activeChapter = lv.ch;
+    startRace(lv);
+  });
+  document.getElementById('btnQuickUpgrade').addEventListener('click', () => switchTab('chars'));
+
+  // Gift Inbox Modal listeners
+  const openGiftsModal = async () => {
+    document.getElementById('giftStatusMsg').classList.add('hidden');
+    document.getElementById('giftModal').classList.remove('hidden');
+    renderGiftModalList();
+    if (currentUser && !currentUser.isGuest) await fetchPendingGifts();
+  };
+  document.getElementById('btnOpenGifts').addEventListener('click', openGiftsModal);
+  document.getElementById('btnOpenGiftsFromBanner').addEventListener('click', openGiftsModal);
+  document.getElementById('btnCloseGifts').addEventListener('click', () => document.getElementById('giftModal').classList.add('hidden'));
+  document.getElementById('btnRefreshGifts').addEventListener('click', async () => {
+    showGiftMsg('⏳ Mengecek hadiah terbaru...');
+    await fetchPendingGifts();
+    showGiftMsg(pendingGifts.length ? `✅ Ditemukan ${pendingGifts.length} hadiah siap klaim!` : 'Belum ada hadiah baru.');
+  });
+  document.getElementById('giftListWrap').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-claim-gift]');
+    if (!btn) return;
+    const got = claimGiftById(btn.dataset.claimGift);
+    if (got > 0) {
+      sfx.chest();
+      persistSave(true);
+      updateGiftBadges();
+      renderGiftModalList();
+      refreshMenu();
+      showGiftMsg(`🎉 +${got.toLocaleString('id-ID')} koin berhasil masuk ke saldomu!`);
+    }
+  });
+  document.getElementById('btnClaimAllGifts').addEventListener('click', () => {
+    let total = 0;
+    [...pendingGifts].forEach(g => { total += claimGiftById(g.id); });
+    if (total > 0) {
+      sfx.win();
+      persistSave(true);
+      updateGiftBadges();
+      renderGiftModalList();
+      refreshMenu();
+      showGiftMsg(`🎉 Total +${total.toLocaleString('id-ID')} koin berhasil diklaim!`);
+    }
+  });
+
+  // New Admin Panel Listeners: 2x XP / 2x Coins & Give Money
+  const setEventToggle = async (which, enable) => {
+    if (!isAdminActive()) return;
+    const dur = Number(document.getElementById('adminEventDuration').value) || 3600000;
+    const next = { ...serverEvents };
+    if (which === 'xp' || which === 'both') next.xp2xUntil = enable ? Date.now() + dur : 0;
+    if (which === 'coin' || which === 'both') next.coin2xUntil = enable ? Date.now() + dur : 0;
+    showAdminMsg('⏳ Menyimpan event server ke Firebase RTDB...');
+    const ok = await saveServerEvents(next);
+    if (ok) {
+      sfx.chest();
+      refreshMenu();
+      const label = which === 'both' ? '2x XP + 2x Koin' : (which === 'xp' ? '2x XP' : '2x Koin');
+      showAdminMsg(enable ? `🔥 Event ${label} AKTIF untuk semua pemain (${formatRemaining(Date.now() + dur)})!` : `⏹️ Event ${label} dimatikan.`);
+    } else {
+      showAdminMsg('❌ Gagal simpan ke RTDB (cek koneksi atau Rules node balap_karung_events).', true);
+    }
+  };
+  document.getElementById('btnAdminXp2xOn').addEventListener('click', () => setEventToggle('xp', true));
+  document.getElementById('btnAdminXp2xOff').addEventListener('click', () => setEventToggle('xp', false));
+  document.getElementById('btnAdminCoin2xOn').addEventListener('click', () => setEventToggle('coin', true));
+  document.getElementById('btnAdminCoin2xOff').addEventListener('click', () => setEventToggle('coin', false));
+  document.getElementById('btnAdminBoth2xOn').addEventListener('click', () => setEventToggle('both', true));
+  document.getElementById('btnAdminBoth2xOff').addEventListener('click', () => setEventToggle('both', false));
+  document.getElementById('btnAdminRefreshEvents').addEventListener('click', async () => {
+    await fetchServerEvents();
+    showAdminMsg('🔄 Status event server diperbarui.');
+  });
+
+  document.getElementById('adminGiftScope').addEventListener('change', (e) => {
+    document.getElementById('adminGiftTargetWrap').classList.toggle('hidden', e.target.value === 'all');
+  });
+  document.getElementById('adminGiftPlayerSelect').addEventListener('change', (e) => {
+    if (e.target.value) document.getElementById('adminGiftUser').value = e.target.value;
+  });
+  document.getElementById('btnAdminLoadPlayers').addEventListener('click', adminLoadPlayers);
+  document.getElementById('btnAdminSendGift').addEventListener('click', adminSendCoinGift);
+  document.getElementById('adminModal').addEventListener('click', (e) => {
+    const preset = e.target.closest('[data-gift-preset]');
+    if (preset) {
+      document.getElementById('adminGiftAmount').value = preset.dataset.giftPreset;
+    }
+  });
+
+  // Populate player dropdown automatically when Admin Modal opens
+  document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+    if (isAdminActive()) {
+      populateAdminPlayerDropdown(lastLbCache);
+      fetchServerEvents();
+    }
+  });
+
+  // Live 1s countdown tick for event banner + 35s background sync in menu
+  if (!eventTickTimer) eventTickTimer = setInterval(updateEventUI, 1000);
+  if (!bgPollTimer) bgPollTimer = setInterval(() => {
+    if (currentUser && !currentUser.isGuest && !race) {
+      fetchServerEvents();
+      fetchPendingGifts();
+    }
+  }, 35000);
+
+  fetchServerEvents();
   tryAutoLogin();
 }
 
