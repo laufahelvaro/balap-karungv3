@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Balap Karung 17-an v10.9: Ultimate Legends</title>
+<title>Balap Karung 17-an v11.0: Ultimate Legends</title>
 <script>
 let pendingSwWorker = null;
 if ('serviceWorker' in navigator) {
@@ -736,6 +736,7 @@ if ('serviceWorker' in navigator) {
 
   /* ==================== ADMIN PANEL (v10.1) ==================== */
   #adminModal { z-index: 50; }
+  #adminLoginModal { z-index: 52; }
   .admin-btn {
     background: linear-gradient(135deg, #f59e0b, #b45309) !important;
     border: 1px solid #fef08a !important;
@@ -863,7 +864,7 @@ if ('serviceWorker' in navigator) {
       <div class="brand-badge">🇮🇩</div>
       <div>
         <h1>BALAP KARUNG 17-AN</h1>
-        <small>v10.9 • ULTIMATE LEGENDS</small>
+        <small>v11.0 • ULTIMATE LEGENDS</small>
       </div>
     </div>
 
@@ -885,6 +886,7 @@ if ('serviceWorker' in navigator) {
           <div style="font-size:9px; color:var(--muted);" id="uiSyncStatus">💾 Lokal</div>
         </div>
         <button class="icon-btn admin-btn hidden" id="btnOpenAdmin" title="Panel Admin">👑 Admin</button>
+        <button class="icon-btn" id="btnOpenAdminLogin" title="Login Admin Resmi">🔐</button>
         <button class="icon-btn gift-btn" id="btnOpenGifts" title="Kotak Hadiah Admin">🎁<span class="gift-dot hidden" id="uiGiftDot">0</span></button>
         <button class="icon-btn feedback-btn" id="btnOpenFeedback" title="Kritik &amp; Saran">💬</button>
         <a class="icon-btn trakteer-btn" href="https://trakteer.id/laufahrizan_elvaro" target="_blank" rel="noopener noreferrer" title="Dukung Kreator di Trakteer.id">☕ Dukung</a>
@@ -1144,7 +1146,7 @@ if ('serviceWorker' in navigator) {
   <div class="login-layout">
     <!-- Left Hero Showcase -->
     <div class="hero-showcase">
-      <div class="hero-ribbon">🇮🇩 EDISI v10.9 • ULTIMATE LEGENDS</div>
+      <div class="hero-ribbon">🇮🇩 EDISI v11.0 • ULTIMATE LEGENDS</div>
       <div class="hero-title">BALAP KARUNG<br>17-AN</div>
       <p class="hero-sub">
         Lomba karung paling seru & penuh warna! Lompat setinggi mungkin, kalahkan Bos Hantu & Superhero, koleksi 20 karakter wajah unik, dan puncaki Leaderboard Global.
@@ -1302,7 +1304,7 @@ if ('serviceWorker' in navigator) {
       <h2 style="color:var(--gold); margin:0;">👑 Panel Admin &amp; Tester</h2>
       <span class="badge admin-tag" id="adminSourceBadge">ADMIN</span>
     </div>
-    <p style="margin-top:4px;">Khusus pemilik game untuk uji coba fitur, bos, dan balancing. Status admin aktif melalui hash bawaan (Cara 2) atau node <b>balap_karung_admins</b> di Firebase Realtime Database (Cara 1).</p>
+    <p style="margin-top:4px;">Dilindungi <b>Firebase Authentication</b> resmi. Semua aksi sensitif (Event 2x, Give Money, &amp; Baca Kritik/Saran) diverifikasi langsung oleh server Firebase.</p>
 
     <div class="admin-stat-strip" id="adminStatStrip"></div>
 
@@ -1445,8 +1447,26 @@ if ('serviceWorker' in navigator) {
     <p style="font-size:11px; margin-top:10px; color:#cbd5e1;">
       🛡️ <b>Moderasi Leaderboard:</b> Untuk menghapus akun atau skor spam pemain lain secara aman, buka langsung <b>Firebase Console → Realtime Database</b> (Rules menjaga agar data tidak bisa dihapus massal lewat browser).
     </p>
-    <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="btnAdminAuthLogout" style="font-size:11.5px;">🚪 Keluar Sesi Admin</button>
       <button class="btn btn-secondary" id="btnCloseAdmin">Tutup Panel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN AUTH LOGIN MODAL (z: 52) -->
+<div id="adminLoginModal" class="overlay hidden">
+  <div class="modal-card">
+    <h2 style="color:var(--gold); margin:0;">🔐 Login Admin Resmi</h2>
+    <p style="margin-top:4px;">Khusus pemilik game. Masuk menggunakan akun <b>Firebase Authentication</b> (Email &amp; Password) untuk membuka Panel Admin.</p>
+    <label class="field-label">Email Admin</label>
+    <input type="email" id="adminAuthEmail" class="input" placeholder="admin@email.com" autocomplete="username">
+    <label class="field-label">Password Admin</label>
+    <input type="password" id="adminAuthPass" class="input" placeholder="Password Firebase Admin" autocomplete="current-password">
+    <div id="adminLoginStatus" class="status-msg hidden"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button class="btn btn-secondary" id="btnCloseAdminLogin">Batal</button>
+      <button class="btn btn-gold" id="btnSubmitAdminLogin">🔑 Masuk Admin</button>
     </div>
   </div>
 </div>
@@ -1487,7 +1507,7 @@ if ('serviceWorker' in navigator) {
 <div id="portraitWarning" class="overlay">
   <div style="font-size:52px;">📱🔄</div>
   <h2>Putar Layar ke Landscape</h2>
-  <p style="max-width:300px;">Balap Karung 17-an v10.9 paling seru dimainkan dalam posisi mendatar (landscape).</p>
+  <p style="max-width:300px;">Balap Karung 17-an v11.0 paling seru dimainkan dalam posisi mendatar (landscape).</p>
   <button class="btn btn-gold" id="ignorePortraitBtn">Tetap Main di Portrait</button>
 </div>
 
@@ -2362,8 +2382,13 @@ function sanitizeSave(raw) {
 }
 
 // REST helpers for Firebase Realtime Database
-async function rtdbFetchJson(path, opts = {}) {
-  const url = `${getRtdbUrl()}/${path}.json`;
+async function rtdbFetchJson(path, opts = {}, useAdminAuth = false) {
+  let url = `${getRtdbUrl()}/${path}.json`;
+  if (useAdminAuth) {
+    const tok = await getValidAdminToken();
+    if (!tok) throw new Error('Sesi Admin belum aktif. Silakan login ulang lewat tombol 🔐.');
+    url += `?auth=${encodeURIComponent(tok)}`;
+  }
   const ctrl = new AbortController();
   const tid = setTimeout(() => ctrl.abort(), 7000);
   try {
@@ -2474,7 +2499,7 @@ async function saveServerEvents(nextEvents) {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(serverEvents)
-    });
+    }, true);
     setCloudStatusUI(true, 'RTDB Online');
     return true;
   } catch (e) {
@@ -2613,7 +2638,7 @@ async function adminSendCoinGift() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      });
+      }, true);
       sfx.chest();
       showAdminMsg(`🎉 Berhasil kirim +${amount.toLocaleString('id-ID')} koin ke SEMUA pemain!`);
     } else {
@@ -2622,7 +2647,7 @@ async function adminSendCoinGift() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      });
+      }, true);
       sfx.chest();
       showAdminMsg(`🎉 Berhasil kirim +${amount.toLocaleString('id-ID')} koin ke @${rawUser}!`);
     }
@@ -2666,7 +2691,7 @@ async function submitPlayerFeedback() {
     username: (currentUser && currentUser.username) ? currentUser.username : 'Tamu17an',
     category: cat,
     message: msg.slice(0, 300),
-    version: 'v10.8',
+    version: 'v11.0',
     createdAt: now
   };
   try {
@@ -2693,7 +2718,7 @@ async function adminLoadFeedback() {
   const listEl = document.getElementById('adminFbList');
   if (cntEl) cntEl.textContent = '⏳ Memuat pesan pemain...';
   try {
-    const data = await rtdbFetchJson('balap_karung_feedback');
+    const data = await rtdbFetchJson('balap_karung_feedback', {}, true);
     const arr = (data && typeof data === 'object') ? Object.values(data).filter(x => x && x.message) : [];
     arr.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
     if (cntEl) cntEl.textContent = `📬 ${arr.length} pesan masuk`;
@@ -2722,47 +2747,140 @@ async function adminLoadFeedback() {
 }
 
 
-// Daftar hash SHA-256 & fallback non-HTTPS untuk akun admin bawaan (tanpa teks username polos)
-const BUILTIN_ADMIN_SHA256 = ['de5711573a48a99614f472005d35b4996454f8e119b71d526c7ee4cdbd3d6eeb'];
-const BUILTIN_ADMIN_FALLBACK = ['fb_41a018ec94173654'];
+// ==================== FIREBASE AUTH ADMIN (v11.0 SECURE) ====================
+const FIREBASE_WEB_API_KEY = 'AIzaSyA6VseHOSXU-4s7Y81XOWYWca0XgnN-xUw';
+const ADMIN_UID = 'QYuVLdmmK9Rd5EVkSavgHzVx52Q2';
+let adminAuth = null; // { idToken, refreshToken, uid, email, expiresAt }
 
-async function isBuiltInAdminKey(userKey) {
-  if (!userKey) return false;
-  const text = 'BK17_ADM::' + String(userKey).toLowerCase();
+function loadSavedAdminSession() {
   try {
-    if (window.crypto && window.crypto.subtle) {
-      const buf = new TextEncoder().encode(text);
-      const digest = await crypto.subtle.digest('SHA-256', buf);
-      const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-      return BUILTIN_ADMIN_SHA256.includes(hex);
+    const raw = sessionStorage.getItem('bk_admin_auth_v11');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.uid === ADMIN_UID && parsed.refreshToken) {
+        adminAuth = parsed;
+      }
     }
   } catch (e) {}
-  let h1 = 0x811c9dc5, h2 = 5381;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text.charCodeAt(i);
-    h1 ^= ch; h1 = Math.imul(h1, 0x01000193);
-    h2 = Math.imul(h2, 33) ^ ch;
+}
+
+function saveAdminSession() {
+  try {
+    if (adminAuth) sessionStorage.setItem('bk_admin_auth_v11', JSON.stringify(adminAuth));
+    else sessionStorage.removeItem('bk_admin_auth_v11');
+  } catch (e) {}
+}
+
+function clearAdminSession() {
+  adminAuth = null;
+  adminGodMode = false;
+  saveAdminSession();
+  if (currentUser) {
+    currentUser.isAdmin = false;
+    currentUser.adminSource = '';
   }
-  const fb = 'fb_' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
-  return BUILTIN_ADMIN_FALLBACK.includes(fb);
+  updateAdminUI();
+}
+
+async function getValidAdminToken() {
+  if (!adminAuth || adminAuth.uid !== ADMIN_UID) return '';
+  if (adminAuth.idToken && Date.now() < (adminAuth.expiresAt - 60000)) {
+    return adminAuth.idToken;
+  }
+  if (!adminAuth.refreshToken) return '';
+  try {
+    const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(adminAuth.refreshToken)}`
+    });
+    const data = await res.json();
+    if (!res.ok || !data.id_token || data.user_id !== ADMIN_UID) {
+      clearAdminSession();
+      return '';
+    }
+    adminAuth.idToken = data.id_token;
+    adminAuth.refreshToken = data.refresh_token || adminAuth.refreshToken;
+    adminAuth.expiresAt = Date.now() + (Number(data.expires_in) || 3600) * 1000;
+    saveAdminSession();
+    return adminAuth.idToken;
+  } catch (e) {
+    return adminAuth.idToken || '';
+  }
+}
+
+async function handleAdminAuthLogin() {
+  const email = (document.getElementById('adminAuthEmail').value || '').trim();
+  const password = document.getElementById('adminAuthPass').value || '';
+  const st = document.getElementById('adminLoginStatus');
+  const showSt = (msg, err = true) => {
+    if (!st) return;
+    st.textContent = msg;
+    st.style.color = err ? '#fca5a5' : '#86efac';
+    st.classList.remove('hidden');
+  };
+  if (!email || !password) { showSt('❌ Masukkan Email dan Password Admin.'); return; }
+  const btn = document.getElementById('btnSubmitAdminLogin');
+  if (btn) btn.disabled = true;
+  showSt('⏳ Memverifikasi ke Firebase Authentication...', false);
+  try {
+    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_WEB_API_KEY}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, returnSecureToken: true })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.idToken) {
+      showSt('❌ Login gagal: Email atau Password salah.');
+      return;
+    }
+    if (data.localId !== ADMIN_UID) {
+      showSt('❌ Akun ini bukan UID Admin yang terdaftar di server.');
+      return;
+    }
+    adminAuth = {
+      idToken: data.idToken,
+      refreshToken: data.refreshToken || '',
+      uid: data.localId,
+      email: data.email || email,
+      expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000
+    };
+    saveAdminSession();
+    if (currentUser) {
+      currentUser.isAdmin = true;
+      currentUser.adminSource = 'FIREBASE AUTH';
+    }
+    document.getElementById('adminAuthPass').value = '';
+    document.getElementById('adminLoginModal').classList.add('hidden');
+    sfx.chest();
+    updateAdminUI();
+    document.getElementById('adminModal').classList.remove('hidden');
+    showAdminMsg('✅ Login Admin Firebase resmi berhasil!');
+  } catch (e) {
+    showSt('❌ Gagal terhubung ke Firebase Auth. Cek koneksi internet.');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 function isAdminActive() {
-  return Boolean(currentUser && !currentUser.isGuest && currentUser.isAdmin);
+  return Boolean(currentUser && !currentUser.isGuest && adminAuth && adminAuth.uid === ADMIN_UID);
 }
 
 function updateAdminUI() {
   const adm = isAdminActive();
   const btn = document.getElementById('btnOpenAdmin');
+  const btnLog = document.getElementById('btnOpenAdminLogin');
   const crown = document.getElementById('uiAdminCrown');
   if (btn) btn.classList.toggle('hidden', !adm);
+  if (btnLog) btnLog.classList.toggle('hidden', adm || !currentUser || currentUser.isGuest);
   if (crown) crown.classList.toggle('hidden', !adm);
   const chkHide = document.getElementById('chkAdminHideLb');
   const chkGod = document.getElementById('chkAdminGodMode');
   if (chkHide) chkHide.checked = Boolean(saveData.adminHideLb);
   if (chkGod) chkGod.checked = Boolean(adm && adminGodMode);
   const badge = document.getElementById('adminSourceBadge');
-  if (badge) badge.textContent = (currentUser && currentUser.adminSource) ? currentUser.adminSource : 'ADMIN';
+  if (badge) badge.textContent = adm ? 'FIREBASE AUTH' : 'NONAKTIF';
   if (adm) renderAdminPanelStats();
 }
 
@@ -2799,35 +2917,15 @@ function populateAdminChapters() {
 }
 
 async function checkAdminStatus(userKey) {
-  if (!currentUser || currentUser.isGuest || !userKey) return false;
-  const builtIn = await isBuiltInAdminKey(userKey);
-  if (builtIn && currentUser && currentUser.key === userKey) {
-    currentUser.isAdmin = true;
-    currentUser.adminSource = 'AUTO HASH';
-    updateAdminUI();
-  }
-  let rtdbAdmin = false;
-  let rtdbReachable = false;
-  try {
-    const val = await rtdbFetchJson(`balap_karung_admins/${encodeURIComponent(userKey)}`);
-    rtdbReachable = true;
-    rtdbAdmin = (val === true);
-  } catch (e) {
-    rtdbReachable = false;
-  }
-  if (currentUser && currentUser.key === userKey) {
-    if (builtIn || rtdbAdmin) {
-      currentUser.isAdmin = true;
-      currentUser.adminSource = (builtIn && rtdbAdmin) ? 'RTDB + HASH' : (rtdbAdmin ? 'AKSES RTDB' : 'AUTO HASH');
-    } else if (rtdbReachable) {
-      currentUser.isAdmin = false;
-      currentUser.adminSource = '';
-      adminGodMode = false;
-    }
-    updateAdminUI();
-    return Boolean(currentUser.isAdmin);
-  }
-  return Boolean(builtIn || rtdbAdmin);
+  if (!currentUser || currentUser.isGuest) return false;
+  loadSavedAdminSession();
+  const tok = await getValidAdminToken();
+  const ok = Boolean(tok && adminAuth && adminAuth.uid === ADMIN_UID);
+  currentUser.isAdmin = ok;
+  currentUser.adminSource = ok ? 'FIREBASE AUTH' : '';
+  if (!ok) adminGodMode = false;
+  updateAdminUI();
+  return ok;
 }
 
 async function pushLeaderboardEntry() {
@@ -5353,6 +5451,8 @@ function bootApp() {
     updateGiftBadges();
     document.getElementById('giftModal').classList.add('hidden');
     document.getElementById('feedbackModal').classList.add('hidden');
+    clearAdminSession();
+    document.getElementById('adminLoginModal').classList.add('hidden');
     document.getElementById('adminModal').classList.add('hidden');
     document.getElementById('btnOpenAdmin').classList.add('hidden');
     document.getElementById('uiAdminCrown').classList.add('hidden');
@@ -5657,6 +5757,23 @@ function bootApp() {
     updateAdminUI();
     document.getElementById('adminModal').classList.remove('hidden');
   });
+  document.getElementById('btnOpenAdminLogin').addEventListener('click', () => {
+    document.getElementById('adminLoginStatus').classList.add('hidden');
+    document.getElementById('adminLoginModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('adminAuthEmail').focus(), 60);
+  });
+  document.getElementById('btnCloseAdminLogin').addEventListener('click', () => {
+    document.getElementById('adminLoginModal').classList.add('hidden');
+  });
+  document.getElementById('btnSubmitAdminLogin').addEventListener('click', handleAdminAuthLogin);
+  document.getElementById('adminAuthPass').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleAdminAuthLogin();
+  });
+  document.getElementById('btnAdminAuthLogout').addEventListener('click', () => {
+    clearAdminSession();
+    document.getElementById('adminModal').classList.add('hidden');
+  });
+
   document.getElementById('btnCloseAdmin').addEventListener('click', () => {
     document.getElementById('adminModal').classList.add('hidden');
   });
