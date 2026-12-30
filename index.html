@@ -9,23 +9,29 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Balap Karung 17-an v11.0: Ultimate Legends</title>
+<title>Balap Karung 17-an v11.2: Ultimate Legends</title>
 <script>
-let pendingSwWorker = null;
-if ('serviceWorker' in navigator) {
+(() => {
+  'use strict';
+  if (!('serviceWorker' in navigator)) return;
+  let waitingWorker = null;
+  const notifyUpdate = (w) => {
+    waitingWorker = w;
+    window.dispatchEvent(new CustomEvent('bk-sw-update'));
+  };
+  window.addEventListener('bk-sw-apply', () => {
+    if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    else location.reload();
+  });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').then((reg) => {
-      if (reg.waiting) {
-        pendingSwWorker = reg.waiting;
-        window.showUpdateToast && window.showUpdateToast();
-      }
+      if (reg.waiting) notifyUpdate(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         if (!nw) return;
         nw.addEventListener('statechange', () => {
           if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            pendingSwWorker = nw;
-            window.showUpdateToast && window.showUpdateToast();
+            notifyUpdate(nw);
           }
         });
       });
@@ -35,7 +41,7 @@ if ('serviceWorker' in navigator) {
       if (!refreshing) { refreshing = true; location.reload(); }
     });
   });
-}
+})();
 </script>
 <style>
   :root {
@@ -735,8 +741,7 @@ if ('serviceWorker' in navigator) {
 
 
   /* ==================== ADMIN PANEL (v10.1) ==================== */
-  #adminModal { z-index: 50; }
-  #adminLoginModal { z-index: 52; }
+  #promoModal { z-index: 50; }
   .admin-btn {
     background: linear-gradient(135deg, #f59e0b, #b45309) !important;
     border: 1px solid #fef08a !important;
@@ -861,10 +866,10 @@ if ('serviceWorker' in navigator) {
 <div id="menuScreen" class="hidden">
   <div class="menu-header">
     <div class="brand">
-      <div class="brand-badge">🇮🇩</div>
+      <div class="brand-badge" id="brandBadgeSecret" style="cursor:pointer;" title="Balap Karung 17-an">🇮🇩</div>
       <div>
         <h1>BALAP KARUNG 17-AN</h1>
-        <small>v11.0 • ULTIMATE LEGENDS</small>
+        <small>v11.2 • ULTIMATE LEGENDS</small>
       </div>
     </div>
 
@@ -881,12 +886,10 @@ if ('serviceWorker' in navigator) {
       <div class="user-pill">
         <div class="user-avatar" id="uiAvatar"><canvas width="56" height="56" id="uiAvatarCanvas"></canvas></div>
         <div style="line-height:1.15;">
-          <div style="font-weight:900;"><span id="uiUsername">Pemain</span><span id="uiAdminCrown" class="admin-crown hidden" title="Akun Admin">👑</span></div>
+          <div style="font-weight:900;"><span id="uiUsername">Pemain</span></div>
           <div class="title-tag" id="uiPlayerTitle">Pemula 17-an</div>
           <div style="font-size:9px; color:var(--muted);" id="uiSyncStatus">💾 Lokal</div>
         </div>
-        <button class="icon-btn admin-btn hidden" id="btnOpenAdmin" title="Panel Admin">👑 Admin</button>
-        <button class="icon-btn" id="btnOpenAdminLogin" title="Login Admin Resmi">🔐</button>
         <button class="icon-btn gift-btn" id="btnOpenGifts" title="Kotak Hadiah Admin">🎁<span class="gift-dot hidden" id="uiGiftDot">0</span></button>
         <button class="icon-btn feedback-btn" id="btnOpenFeedback" title="Kritik &amp; Saran">💬</button>
         <a class="icon-btn trakteer-btn" href="https://trakteer.id/laufahrizan_elvaro" target="_blank" rel="noopener noreferrer" title="Dukung Kreator di Trakteer.id">☕ Dukung</a>
@@ -1146,7 +1149,7 @@ if ('serviceWorker' in navigator) {
   <div class="login-layout">
     <!-- Left Hero Showcase -->
     <div class="hero-showcase">
-      <div class="hero-ribbon">🇮🇩 EDISI v11.0 • ULTIMATE LEGENDS</div>
+      <div class="hero-ribbon">🇮🇩 EDISI v11.2 • ULTIMATE LEGENDS</div>
       <div class="hero-title">BALAP KARUNG<br>17-AN</div>
       <p class="hero-sub">
         Lomba karung paling seru & penuh warna! Lompat setinggi mungkin, kalahkan Bos Hantu & Superhero, koleksi 20 karakter wajah unik, dan puncaki Leaderboard Global.
@@ -1297,176 +1300,29 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
-<!-- ADMIN PANEL MODAL (z: 50) -->
-<div id="adminModal" class="overlay hidden">
-  <div class="modal-card admin-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <h2 style="color:var(--gold); margin:0;">👑 Panel Admin &amp; Tester</h2>
-      <span class="badge admin-tag" id="adminSourceBadge">ADMIN</span>
-    </div>
-    <p style="margin-top:4px;">Dilindungi <b>Firebase Authentication</b> resmi. Semua aksi sensitif (Event 2x, Give Money, &amp; Baca Kritik/Saran) diverifikasi langsung oleh server Firebase.</p>
-
-    <div class="admin-stat-strip" id="adminStatStrip"></div>
-
-    <div class="admin-sec-title">⚙️ Mode Uji &amp; Gelar</div>
-    <label class="admin-toggle-row">
-      <input type="checkbox" id="chkAdminHideLb">
-      <span>Sembunyikan akun ini dari Leaderboard Global (Mode Test)</span>
-    </label>
-    <label class="admin-toggle-row">
-      <input type="checkbox" id="chkAdminGodMode">
-      <span>Mode Kebal &amp; Stamina Tak Habis (rekor Endless/Time Attack tidak dicatat)</span>
-    </label>
-    <div style="display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;">
-      <button class="btn btn-gold" id="btnAdminUseTitle" style="flex:1;">👑 Pakai Gelar “Admin / Developer”</button>
-      <button class="btn btn-cyan" id="btnAdminRefreshStatus">🔄 Cek Ulang Admin</button>
-    </div>
-
-    <div class="admin-sec-title">🌐 Event Server: 2x XP &amp; 2x Koin (Semua Pemain)</div>
-    <div class="admin-event-box">
-      <div class="admin-event-status">
-        <span id="adminXpEventStatus" style="color:#a5f3fc;">⚡ 2x XP: Nonaktif</span>
-        <span id="adminCoinEventStatus" style="color:#fde047;">💰 2x Koin: Nonaktif</span>
-      </div>
-      <div class="admin-jump-row" style="margin-bottom:7px;">
-        <select id="adminEventDuration" class="input" style="flex:1; min-width:150px; margin-top:0; padding:6px 10px; font-size:12px;">
-          <option value="1800000">Durasi: 30 Menit</option>
-          <option value="3600000" selected>Durasi: 1 Jam</option>
-          <option value="10800000">Durasi: 3 Jam</option>
-          <option value="86400000">Durasi: 24 Jam</option>
-          <option value="31536000000">Durasi: Permanen (1 Thn)</option>
-        </select>
-        <button class="btn btn-cyan" id="btnAdminRefreshEvents" style="padding:6px 10px;">🔄 Sync</button>
-      </div>
-      <div class="admin-grid">
-        <button class="btn btn-cyan" id="btnAdminXp2xOn">⚡ Aktifkan 2x XP</button>
-        <button class="btn btn-secondary" id="btnAdminXp2xOff">⏹️ Matikan 2x XP</button>
-        <button class="btn btn-gold" id="btnAdminCoin2xOn">💰 Aktifkan 2x Koin</button>
-        <button class="btn btn-secondary" id="btnAdminCoin2xOff">⏹️ Matikan 2x Koin</button>
-      </div>
-      <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
-        <button class="btn btn-purple" id="btnAdminBoth2xOn" style="flex:1;">🔥 Aktifkan 2x XP + 2x Koin!</button>
-        <button class="btn btn-secondary" id="btnAdminBoth2xOff">Matikan Semua</button>
-      </div>
-    </div>
-
-    <div class="admin-sec-title">💸 Give Money (Kirim Koin ke Pemain)</div>
-    <div class="admin-event-box">
-      <div class="admin-jump-row">
-        <select id="adminGiftScope" class="input" style="width:auto; min-width:150px; margin-top:0; padding:6px 9px; font-size:12px;">
-          <option value="single">Ke 1 Pemain</option>
-          <option value="all">Ke SEMUA Pemain</option>
-        </select>
-        <button class="btn btn-secondary" id="btnAdminLoadPlayers" style="padding:6px 9px; font-size:11px;">🔄 Daftar Pemain</button>
-      </div>
-      <div id="adminGiftTargetWrap" style="margin-top:6px;">
-        <div class="admin-jump-row">
-          <input type="text" id="adminGiftUser" class="input" style="flex:1; min-width:130px; margin-top:0; padding:7px 10px; font-size:12px;" maxlength="16" placeholder="Username target (cth: Budi17)">
-          <select id="adminGiftPlayerSelect" class="input" style="flex:1; min-width:130px; margin-top:0; padding:7px 9px; font-size:12px;">
-            <option value="">-- Pilih dari LB --</option>
-          </select>
-        </div>
-      </div>
-      <div class="admin-jump-row" style="margin-top:6px;">
-        <input type="number" id="adminGiftAmount" class="input" style="width:130px; margin-top:0; padding:7px 10px; font-size:12px;" min="1" max="1000000" value="1000" placeholder="Jumlah koin">
-        <input type="text" id="adminGiftNote" class="input" style="flex:1; min-width:140px; margin-top:0; padding:7px 10px; font-size:12px;" maxlength="60" placeholder="Pesan (opsional, cth: Bonus 17-an!)">
-      </div>
-      <div class="admin-preset-row">
-        <button class="btn btn-secondary" data-gift-preset="500">+500</button>
-        <button class="btn btn-secondary" data-gift-preset="1000">+1.000</button>
-        <button class="btn btn-secondary" data-gift-preset="5000">+5.000</button>
-        <button class="btn btn-secondary" data-gift-preset="10000">+10.000</button>
-        <button class="btn btn-secondary" data-gift-preset="50000">+50.000</button>
-      </div>
-      <button class="btn btn-green" id="btnAdminSendGift" style="width:100%; margin-top:8px;">💸 Kirim Koin Sekarang</button>
-    </div>
-
-    <div class="admin-sec-title">💰 Boost Koin &amp; Level Akun Sendiri</div>
-    <div class="admin-grid">
-      <button class="btn btn-gold" data-admin-coins="1000">+1.000 Koin</button>
-      <button class="btn btn-gold" data-admin-coins="10000">+10.000 Koin</button>
-      <button class="btn btn-gold" data-admin-coins="100000">+100.000 Koin</button>
-      <button class="btn btn-purple" data-admin-lv="1">+1 Lv Akun</button>
-      <button class="btn btn-purple" data-admin-lv="5">+5 Lv Akun</button>
-    </div>
-
-    <div class="admin-sec-title">🔓 Buka Konten (Testing)</div>
-    <div class="admin-grid">
-      <button class="btn btn-green" id="btnAdminUnlockLevels">🗺️ Buka 105 Level</button>
-      <button class="btn btn-green" id="btnAdminUnlockChars">🏃 Buka 20 Karakter</button>
-      <button class="btn btn-green" id="btnAdminUnlockSkins">🎒 Buka 10 Skin</button>
-      <button class="btn btn-cyan" id="btnAdminAddPowerups">⚡ +10 Semua Power-Up</button>
-      <button class="btn btn-purple" id="btnAdminUnlockAchs">🏅 Buka Semua Gelar</button>
-    </div>
-
-    <div class="admin-sec-title">🎬 Studio Video Promo (Auto-Main &amp; Rekam)</div>
-    <div class="admin-event-box">
-      <p style="font-size:11px; color:#cbd5e1; margin-bottom:7px;">
-        Pilih template promo di bawah: game otomatis main sendiri (Bot), ganti arena bos, tampilkan teks sinematik di layar, &amp; rekam video bersih tanpa tombol HUD!
-      </p>
-      <div class="admin-jump-row" style="margin-bottom:7px;">
-        <select id="adminPromoTemplate" class="input" style="flex:1; min-width:160px; margin-top:0; padding:6px 10px; font-size:12px;">
-          <option value="twist">1. Ekspektasi vs Realitas (~18 dtk)</option>
-          <option value="bossrush">2. Boss Rush 4 Bos Unik (~16 dtk)</option>
-          <option value="cyber">3. Klip Cepat Boss Cyber X (~12 dtk)</option>
-        </select>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn btn-primary" id="btnAdminStartPromoRec" style="flex:1;">🔴 Rekam Video Promo</button>
-        <button class="btn btn-cyan" id="btnAdminStartPromoPreview" style="flex:1;">▶️ Preview Tanpa Rekam</button>
-      </div>
-      <div id="promoStudioNote" style="font-size:10.5px; color:var(--muted); margin-top:6px;">
-        💡 Video otomatis terunduh (.webm). Jika browser HP tidak mendukung rekam otomatis, pakai <b>Preview</b> lalu rekam pakai perekam layar HP!
-      </div>
-    </div>
-
-    <div class="admin-sec-title">🚀 Tes Cepat Arena &amp; Bos</div>
-    <div class="admin-jump-row">
-      <select id="adminChSelect" class="input" style="flex:1; min-width:160px; margin-top:0; padding:7px 10px;"></select>
-      <button class="btn btn-secondary" data-admin-jump="1">Lv.1</button>
-      <button class="btn btn-purple" data-admin-jump="3">Bos Lv.3</button>
-      <button class="btn btn-primary" data-admin-jump="7">Bos Lv.7</button>
-    </div>
-
-    <div class="admin-sec-title">💬 Kotak Kritik &amp; Saran Pemain</div>
-    <div class="admin-event-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span style="font-size:11px; color:var(--muted);" id="adminFbCountTxt">Klik muat untuk membaca pesan pemain.</span>
-        <button class="btn btn-cyan" id="btnAdminLoadFeedback" style="padding:5px 10px; font-size:11px;">🔄 Muat Pesan</button>
-      </div>
-      <div id="adminFbList" class="fb-list-wrap"></div>
-    </div>
-
-    <div class="admin-sec-title">🧰 Utilitas &amp; Reset</div>
-    <div class="admin-grid">
-      <button class="btn btn-secondary" id="btnAdminResetCoins">🪙 Reset Koin (200)</button>
-      <button class="btn btn-primary" id="btnAdminResetAll">⚠️ Reset Progres Akun</button>
-    </div>
-
-    <div id="adminStatusMsg" class="status-msg hidden"></div>
-    <p style="font-size:11px; margin-top:10px; color:#cbd5e1;">
-      🛡️ <b>Moderasi Leaderboard:</b> Untuk menghapus akun atau skor spam pemain lain secara aman, buka langsung <b>Firebase Console → Realtime Database</b> (Rules menjaga agar data tidak bisa dihapus massal lewat browser).
-    </p>
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap;">
-      <button class="btn btn-primary" id="btnAdminAuthLogout" style="font-size:11.5px;">🚪 Keluar Sesi Admin</button>
-      <button class="btn btn-secondary" id="btnCloseAdmin">Tutup Panel</button>
-    </div>
-  </div>
-</div>
-
-<!-- ADMIN AUTH LOGIN MODAL (z: 52) -->
-<div id="adminLoginModal" class="overlay hidden">
+<!-- PROMO STUDIO MODAL (z: 50) -->
+<div id="promoModal" class="overlay hidden">
   <div class="modal-card">
-    <h2 style="color:var(--gold); margin:0;">🔐 Login Admin Resmi</h2>
-    <p style="margin-top:4px;">Khusus pemilik game. Masuk menggunakan akun <b>Firebase Authentication</b> (Email &amp; Password) untuk membuka Panel Admin.</p>
-    <label class="field-label">Email Admin</label>
-    <input type="email" id="adminAuthEmail" class="input" placeholder="admin@email.com" autocomplete="username">
-    <label class="field-label">Password Admin</label>
-    <input type="password" id="adminAuthPass" class="input" placeholder="Password Firebase Admin" autocomplete="current-password">
-    <div id="adminLoginStatus" class="status-msg hidden"></div>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-      <button class="btn btn-secondary" id="btnCloseAdminLogin">Batal</button>
-      <button class="btn btn-gold" id="btnSubmitAdminLogin">🔑 Masuk Admin</button>
+    <h2 style="color:var(--gold); margin:0;">🎬 Studio Video Promo</h2>
+    <p style="margin-top:4px;">Mode khusus rekam klip promosi (Auto-Main Bot, tanpa tombol HUD, tanpa menyimpan progres/skor).</p>
+    <div class="admin-event-box" style="margin-top:10px;">
+      <label class="field-label" style="margin-top:0;">Pilih Template Promo</label>
+      <select id="promoTemplateSelect" class="input" style="margin-top:5px; margin-bottom:10px; padding:7px 10px; font-size:12px;">
+        <option value="twist">1. Ekspektasi vs Realitas (~18 dtk)</option>
+        <option value="bossrush">2. Boss Rush 4 Bos Unik (~16 dtk)</option>
+        <option value="cyber">3. Klip Cepat Boss Cyber X (~12 dtk)</option>
+      </select>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnStartPromoRec" style="flex:1;">🔴 Rekam Video (.webm)</button>
+        <button class="btn btn-cyan" id="btnStartPromoPreview" style="flex:1;">▶️ Preview Tanpa Rekam</button>
+      </div>
+      <div id="promoModalMsg" class="status-msg hidden" style="margin-top:8px;"></div>
+      <div style="font-size:10.5px; color:var(--muted); margin-top:7px;">
+        💡 Jika browser HP tidak mendukung rekam otomatis, pakai <b>Preview</b> lalu rekam pakai perekam layar HP.
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+      <button class="btn btn-secondary" id="btnClosePromoModal">Tutup</button>
     </div>
   </div>
 </div>
@@ -1507,11 +1363,13 @@ if ('serviceWorker' in navigator) {
 <div id="portraitWarning" class="overlay">
   <div style="font-size:52px;">📱🔄</div>
   <h2>Putar Layar ke Landscape</h2>
-  <p style="max-width:300px;">Balap Karung 17-an v11.0 paling seru dimainkan dalam posisi mendatar (landscape).</p>
+  <p style="max-width:300px;">Balap Karung 17-an v11.2 paling seru dimainkan dalam posisi mendatar (landscape).</p>
   <button class="btn btn-gold" id="ignorePortraitBtn">Tetap Main di Portrait</button>
 </div>
 
 <script>
+(() => {
+'use strict';
 // ==================== CONFIG & CONSTANTS ====================
 const DEFAULT_RTDB_URL = 'https://balap-karung-default-rtdb.asia-southeast1.firebasedatabase.app';
 
@@ -1763,7 +1621,6 @@ let pendingGifts = []; // [{ id, scope:'single'|'all', amount, note, from, creat
 let eventTickTimer = null;
 let bgPollTimer = null;
 let currentUser = null; // { key, username, passHash, isGuest, isAdmin }
-let adminGodMode = false;
 let activeChapter = 1;
 let activeTab = 'levels';
 let lbSortBy = 'cp';
@@ -2360,19 +2217,81 @@ function saveLocalAccounts(accs) {
   try { localStorage.setItem('bk_accounts_v1', JSON.stringify(accs)); } catch (e) {}
 }
 
+function clampInt(v, min, max, fallback = min) {
+  const n = Math.floor(Number(v));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
 function sanitizeSave(raw) {
   const d = defaultSave();
   if (!raw || typeof raw !== 'object') return d;
+  const validCharIds = new Set(CHARACTERS.map(c => c.id));
+  const validSkinIds = new Set(SACK_SKINS.map(s => s.id));
+  const validPuIds = new Set(POWERUPS.map(p => p.id));
+
+  const ownedChars = Array.isArray(raw.ownedChars)
+    ? Array.from(new Set(raw.ownedChars.filter(id => validCharIds.has(id))))
+    : [];
+  if (!ownedChars.includes('budi')) ownedChars.unshift('budi');
+
+  const ownedSkins = Array.isArray(raw.ownedSkins)
+    ? Array.from(new Set(raw.ownedSkins.filter(id => validSkinIds.has(id))))
+    : [];
+  if (!ownedSkins.includes('goni')) ownedSkins.unshift('goni');
+
+  const rawStars = (raw.stars && typeof raw.stars === 'object') ? raw.stars : {};
+  const stars = {};
+  Object.keys(rawStars).forEach(k => {
+    const id = Number(k);
+    if (id >= 1 && id <= LEVELS.length) stars[id] = clampInt(rawStars[k], 0, 3, 0);
+  });
+
+  const rawUp = (raw.upgrades && typeof raw.upgrades === 'object') ? raw.upgrades : {};
+  const upgrades = {};
+  ownedChars.forEach(cid => {
+    const u = (rawUp[cid] && typeof rawUp[cid] === 'object') ? rawUp[cid] : {};
+    upgrades[cid] = {
+      spd: clampInt(u.spd, 1, 12, 1),
+      jmp: clampInt(u.jmp, 1, 12, 1),
+      sta: clampInt(u.sta, 1, 12, 1)
+    };
+  });
+
+  const rawInv = (raw.inventory && typeof raw.inventory === 'object') ? raw.inventory : {};
+  const inventory = {};
+  POWERUPS.forEach(p => {
+    inventory[p.id] = clampInt(rawInv[p.id] !== undefined ? rawInv[p.id] : d.inventory[p.id], 0, 999, 0);
+  });
+
+  const eqPu = Array.isArray(raw.equippedPowerups)
+    ? Array.from(new Set(raw.equippedPowerups.filter(id => validPuIds.has(id)))).slice(0, 3)
+    : ['esteh', 'turbo', 'tameng'];
+
+  const selectedChar = ownedChars.includes(raw.selectedChar) ? raw.selectedChar : 'budi';
+  const selectedSkin = ownedSkins.includes(raw.selectedSkin) ? raw.selectedSkin : 'goni';
+
   return {
     ...d,
     ...raw,
-    stars: raw.stars && typeof raw.stars === 'object' ? raw.stars : {},
-    ownedChars: Array.isArray(raw.ownedChars) && raw.ownedChars.length ? raw.ownedChars : ['budi'],
-    ownedSkins: Array.isArray(raw.ownedSkins) && raw.ownedSkins.length ? raw.ownedSkins : ['goni'],
-    selectedSkin: raw.selectedSkin || 'goni',
-    equippedPowerups: Array.isArray(raw.equippedPowerups) && raw.equippedPowerups.length ? raw.equippedPowerups.slice(0, 3) : ['esteh', 'turbo', 'tameng'],
-    upgrades: raw.upgrades && typeof raw.upgrades === 'object' ? raw.upgrades : d.upgrades,
-    inventory: { ...d.inventory, ...(raw.inventory || {}) },
+    coins: clampInt(raw.coins, 0, 5000000, d.coins),
+    xp: clampInt(raw.xp, 0, 50000, 0),
+    playerLevel: clampInt(raw.playerLevel, 1, 200, 1),
+    unlockedLevel: clampInt(raw.unlockedLevel, 1, LEVELS.length, 1),
+    endlessBest: clampInt(raw.endlessBest, 0, 50000, 0),
+    timeAtkBest: clampInt(raw.timeAtkBest, 0, 10000, 0),
+    totalJumps: clampInt(raw.totalJumps, 0, 10000000, 0),
+    totalWins: clampInt(raw.totalWins, 0, 100000, 0),
+    bossWins: clampInt(raw.bossWins, 0, 100000, 0),
+    chestsOpened: clampInt(raw.chestsOpened, 0, 100000, 0),
+    stars,
+    ownedChars,
+    ownedSkins,
+    selectedChar,
+    selectedSkin,
+    equippedPowerups: eqPu.length ? eqPu : ['esteh', 'turbo', 'tameng'],
+    upgrades,
+    inventory,
     achClaimed: raw.achClaimed && typeof raw.achClaimed === 'object' ? raw.achClaimed : {},
     questProg: { ...d.questProg, ...(raw.questProg || {}) },
     questClaimed: { ...d.questClaimed, ...(raw.questClaimed || {}) },
@@ -2382,13 +2301,8 @@ function sanitizeSave(raw) {
 }
 
 // REST helpers for Firebase Realtime Database
-async function rtdbFetchJson(path, opts = {}, useAdminAuth = false) {
-  let url = `${getRtdbUrl()}/${path}.json`;
-  if (useAdminAuth) {
-    const tok = await getValidAdminToken();
-    if (!tok) throw new Error('Sesi Admin belum aktif. Silakan login ulang lewat tombol 🔐.');
-    url += `?auth=${encodeURIComponent(tok)}`;
-  }
+async function rtdbFetchJson(path, opts = {}) {
+  const url = `${getRtdbUrl()}/${path}.json`;
   const ctrl = new AbortController();
   const tid = setTimeout(() => ctrl.abort(), 7000);
   try {
@@ -2462,16 +2376,7 @@ function updateEventUI() {
       strip.classList.remove('hidden');
     }
   }
-  const ax = document.getElementById('adminXpEventStatus');
-  const ac = document.getElementById('adminCoinEventStatus');
-  if (ax) {
-    ax.textContent = xpOn ? `⚡ 2x XP: AKTIF (${formatRemaining(serverEvents.xp2xUntil)})` : '⚡ 2x XP: Nonaktif';
-    ax.style.color = xpOn ? '#4ade80' : '#94a3b8';
-  }
-  if (ac) {
-    ac.textContent = cOn ? `💰 2x KOIN: AKTIF (${formatRemaining(serverEvents.coin2xUntil)})` : '💰 2x KOIN: Nonaktif';
-    ac.style.color = cOn ? '#facc15' : '#94a3b8';
-  }
+
 }
 
 async function fetchServerEvents() {
@@ -2489,23 +2394,6 @@ async function fetchServerEvents() {
   } catch (e) {}
   updateEventUI();
   if (activeTab === 'quests' && !document.getElementById('menuScreen').classList.contains('hidden')) renderQuests();
-}
-
-async function saveServerEvents(nextEvents) {
-  serverEvents = { ...serverEvents, ...nextEvents, updatedAt: Date.now(), by: currentUser ? currentUser.username : 'admin' };
-  updateEventUI();
-  try {
-    await rtdbFetchJson('balap_karung_events', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(serverEvents)
-    }, true);
-    setCloudStatusUI(true, 'RTDB Online');
-    return true;
-  } catch (e) {
-    setCloudStatusUI(false, 'Offline');
-    return false;
-  }
 }
 
 function updateGiftBadges() {
@@ -2590,76 +2478,6 @@ function claimGiftById(giftId) {
   return g.amount;
 }
 
-function populateAdminPlayerDropdown(arr) {
-  const sel = document.getElementById('adminGiftPlayerSelect');
-  if (!sel) return;
-  const names = Array.from(new Set((arr || []).map(x => x && x.username).filter(Boolean))).sort((a, b) => a.localeCompare(b));
-  sel.innerHTML = `<option value="">-- Pilih (${names.length} pemain) --</option>` +
-    names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('');
-}
-
-async function adminLoadPlayers() {
-  try {
-    const data = await rtdbFetchJson('balap_karung_leaderboard');
-    const arr = (data && typeof data === 'object') ? Object.values(data).filter(x => x && x.username) : [];
-    lastLbCache = arr;
-    populateAdminPlayerDropdown(arr);
-    showAdminMsg(`✅ ${arr.length} pemain dimuat dari Leaderboard.`);
-  } catch (e) {
-    showAdminMsg('❌ Gagal memuat daftar pemain dari RTDB.', true);
-  }
-}
-
-async function adminSendCoinGift() {
-  if (!isAdminActive()) return;
-  const scope = document.getElementById('adminGiftScope').value;
-  const rawUser = document.getElementById('adminGiftUser').value.trim();
-  const amount = Math.round(Number(document.getElementById('adminGiftAmount').value) || 0);
-  const note = (document.getElementById('adminGiftNote').value.trim() || (scope === 'all' ? 'Hadiah Semua Pemain dari Admin!' : 'Hadiah Spesial dari Admin!')).slice(0, 60);
-
-  if (amount < 1 || amount > 1000000) {
-    showAdminMsg('❌ Jumlah koin harus antara 1 – 1.000.000.', true);
-    return;
-  }
-  if (scope === 'single' && !/^[a-zA-Z0-9_]{3,16}$/.test(rawUser)) {
-    showAdminMsg('❌ Masukkan username tujuan yang valid (3–16 huruf/angka/_).', true);
-    return;
-  }
-
-  const giftId = 'g_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-  const payload = { amount, note, from: currentUser.username, createdAt: Date.now() };
-  const btn = document.getElementById('btnAdminSendGift');
-  if (btn) btn.disabled = true;
-  showAdminMsg('⏳ Mengirim koin ke Firebase RTDB...');
-
-  try {
-    if (scope === 'all') {
-      await rtdbFetchJson(`balap_karung_global_gifts/${encodeURIComponent(giftId)}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }, true);
-      sfx.chest();
-      showAdminMsg(`🎉 Berhasil kirim +${amount.toLocaleString('id-ID')} koin ke SEMUA pemain!`);
-    } else {
-      const targetKey = rawUser.toLowerCase();
-      await rtdbFetchJson(`balap_karung_gifts/${encodeURIComponent(targetKey)}/${encodeURIComponent(giftId)}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }, true);
-      sfx.chest();
-      showAdminMsg(`🎉 Berhasil kirim +${amount.toLocaleString('id-ID')} koin ke @${rawUser}!`);
-    }
-    document.getElementById('adminGiftNote').value = '';
-    await fetchPendingGifts();
-  } catch (e) {
-    showAdminMsg('❌ Gagal kirim! Pastikan Rules RTDB untuk node balap_karung_gifts & balap_karung_global_gifts sudah di-Publish.', true);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
 let lastFeedbackSentAt = 0;
 function showFeedbackMsg(msg, isError = false) {
   const el = document.getElementById('fbSubmitStatus');
@@ -2691,7 +2509,7 @@ async function submitPlayerFeedback() {
     username: (currentUser && currentUser.username) ? currentUser.username : 'Tamu17an',
     category: cat,
     message: msg.slice(0, 300),
-    version: 'v11.0',
+    version: 'v11.2',
     createdAt: now
   };
   try {
@@ -2712,225 +2530,8 @@ async function submitPlayerFeedback() {
   }
 }
 
-async function adminLoadFeedback() {
-  if (!isAdminActive()) return;
-  const cntEl = document.getElementById('adminFbCountTxt');
-  const listEl = document.getElementById('adminFbList');
-  if (cntEl) cntEl.textContent = '⏳ Memuat pesan pemain...';
-  try {
-    const data = await rtdbFetchJson('balap_karung_feedback', {}, true);
-    const arr = (data && typeof data === 'object') ? Object.values(data).filter(x => x && x.message) : [];
-    arr.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-    if (cntEl) cntEl.textContent = `📬 ${arr.length} pesan masuk`;
-    if (!arr.length) {
-      if (listEl) listEl.innerHTML = '<div style="font-size:11px; color:var(--muted); text-align:center; padding:10px;">Belum ada kritik &amp; saran masuk.</div>';
-      return;
-    }
-    if (listEl) {
-      listEl.innerHTML = arr.slice(0, 30).map(item => {
-        const dt = item.createdAt ? new Date(item.createdAt).toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
-        const catCls = item.category === 'Bug' ? 'red' : (item.category === 'Pujian' ? 'green' : 'cyan');
-        return `
-          <div class="fb-item">
-            <div class="fb-item-head">
-              <div><b style="color:var(--gold);">${escHtml(item.username || 'Pemain')}</b> <span class="badge ${catCls}">${escHtml(item.category || 'Saran')}</span></div>
-              <span style="font-size:9.5px; color:var(--muted);">${escHtml(dt)}</span>
-            </div>
-            <div style="color:#e2e8f0; line-height:1.4; word-break:break-word;">${escHtml(item.message)}</div>
-          </div>
-        `;
-      }).join('');
-    }
-  } catch (e) {
-    if (cntEl) cntEl.textContent = '❌ Gagal memuat pesan (cek Rules balap_karung_feedback).';
-  }
-}
-
-
-// ==================== FIREBASE AUTH ADMIN (v11.0 SECURE) ====================
-const FIREBASE_WEB_API_KEY = 'AIzaSyA6VseHOSXU-4s7Y81XOWYWca0XgnN-xUw';
-const ADMIN_UID = 'QYuVLdmmK9Rd5EVkSavgHzVx52Q2';
-let adminAuth = null; // { idToken, refreshToken, uid, email, expiresAt }
-
-function loadSavedAdminSession() {
-  try {
-    const raw = sessionStorage.getItem('bk_admin_auth_v11');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.uid === ADMIN_UID && parsed.refreshToken) {
-        adminAuth = parsed;
-      }
-    }
-  } catch (e) {}
-}
-
-function saveAdminSession() {
-  try {
-    if (adminAuth) sessionStorage.setItem('bk_admin_auth_v11', JSON.stringify(adminAuth));
-    else sessionStorage.removeItem('bk_admin_auth_v11');
-  } catch (e) {}
-}
-
-function clearAdminSession() {
-  adminAuth = null;
-  adminGodMode = false;
-  saveAdminSession();
-  if (currentUser) {
-    currentUser.isAdmin = false;
-    currentUser.adminSource = '';
-  }
-  updateAdminUI();
-}
-
-async function getValidAdminToken() {
-  if (!adminAuth || adminAuth.uid !== ADMIN_UID) return '';
-  if (adminAuth.idToken && Date.now() < (adminAuth.expiresAt - 60000)) {
-    return adminAuth.idToken;
-  }
-  if (!adminAuth.refreshToken) return '';
-  try {
-    const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(adminAuth.refreshToken)}`
-    });
-    const data = await res.json();
-    if (!res.ok || !data.id_token || data.user_id !== ADMIN_UID) {
-      clearAdminSession();
-      return '';
-    }
-    adminAuth.idToken = data.id_token;
-    adminAuth.refreshToken = data.refresh_token || adminAuth.refreshToken;
-    adminAuth.expiresAt = Date.now() + (Number(data.expires_in) || 3600) * 1000;
-    saveAdminSession();
-    return adminAuth.idToken;
-  } catch (e) {
-    return adminAuth.idToken || '';
-  }
-}
-
-async function handleAdminAuthLogin() {
-  const email = (document.getElementById('adminAuthEmail').value || '').trim();
-  const password = document.getElementById('adminAuthPass').value || '';
-  const st = document.getElementById('adminLoginStatus');
-  const showSt = (msg, err = true) => {
-    if (!st) return;
-    st.textContent = msg;
-    st.style.color = err ? '#fca5a5' : '#86efac';
-    st.classList.remove('hidden');
-  };
-  if (!email || !password) { showSt('❌ Masukkan Email dan Password Admin.'); return; }
-  const btn = document.getElementById('btnSubmitAdminLogin');
-  if (btn) btn.disabled = true;
-  showSt('⏳ Memverifikasi ke Firebase Authentication...', false);
-  try {
-    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_WEB_API_KEY}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, returnSecureToken: true })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.idToken) {
-      showSt('❌ Login gagal: Email atau Password salah.');
-      return;
-    }
-    if (data.localId !== ADMIN_UID) {
-      showSt('❌ Akun ini bukan UID Admin yang terdaftar di server.');
-      return;
-    }
-    adminAuth = {
-      idToken: data.idToken,
-      refreshToken: data.refreshToken || '',
-      uid: data.localId,
-      email: data.email || email,
-      expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000
-    };
-    saveAdminSession();
-    if (currentUser) {
-      currentUser.isAdmin = true;
-      currentUser.adminSource = 'FIREBASE AUTH';
-    }
-    document.getElementById('adminAuthPass').value = '';
-    document.getElementById('adminLoginModal').classList.add('hidden');
-    sfx.chest();
-    updateAdminUI();
-    document.getElementById('adminModal').classList.remove('hidden');
-    showAdminMsg('✅ Login Admin Firebase resmi berhasil!');
-  } catch (e) {
-    showSt('❌ Gagal terhubung ke Firebase Auth. Cek koneksi internet.');
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-function isAdminActive() {
-  return Boolean(currentUser && !currentUser.isGuest && adminAuth && adminAuth.uid === ADMIN_UID);
-}
-
-function updateAdminUI() {
-  const adm = isAdminActive();
-  const btn = document.getElementById('btnOpenAdmin');
-  const btnLog = document.getElementById('btnOpenAdminLogin');
-  const crown = document.getElementById('uiAdminCrown');
-  if (btn) btn.classList.toggle('hidden', !adm);
-  if (btnLog) btnLog.classList.toggle('hidden', adm || !currentUser || currentUser.isGuest);
-  if (crown) crown.classList.toggle('hidden', !adm);
-  const chkHide = document.getElementById('chkAdminHideLb');
-  const chkGod = document.getElementById('chkAdminGodMode');
-  if (chkHide) chkHide.checked = Boolean(saveData.adminHideLb);
-  if (chkGod) chkGod.checked = Boolean(adm && adminGodMode);
-  const badge = document.getElementById('adminSourceBadge');
-  if (badge) badge.textContent = adm ? 'FIREBASE AUTH' : 'NONAKTIF';
-  if (adm) renderAdminPanelStats();
-}
-
-function renderAdminPanelStats() {
-  const strip = document.getElementById('adminStatStrip');
-  if (!strip || !currentUser) return;
-  const rtdbTxt = document.getElementById('fbCornerTxt')?.textContent || 'RTDB';
-  strip.innerHTML = `
-    <div class="admin-stat-item"><small>AKUN</small><b>${escHtml(currentUser.username)}</b></div>
-    <div class="admin-stat-item"><small>CP</small><b>${getPlayerCP().toLocaleString('id-ID')}</b></div>
-    <div class="admin-stat-item"><small>KOIN</small><b>${(saveData.coins||0).toLocaleString('id-ID')}</b></div>
-    <div class="admin-stat-item"><small>LEVEL</small><b>${saveData.unlockedLevel||1}/105</b></div>
-    <div class="admin-stat-item"><small>BINTANG</small><b>⭐${getTotalStars()}</b></div>
-    <div class="admin-stat-item"><small>CLOUD</small><b>${escHtml(rtdbTxt)}</b></div>
-  `;
-}
-
-function showAdminMsg(msg, isError = false) {
-  const el = document.getElementById('adminStatusMsg');
-  if (!el) return;
-  el.textContent = msg;
-  el.style.color = isError ? '#fca5a5' : '#86efac';
-  el.classList.remove('hidden');
-}
-
-function populateAdminChapters() {
-  const sel = document.getElementById('adminChSelect');
-  if (!sel || sel.options.length > 0) return;
-  let opts = '';
-  for (let ch = 1; ch <= 15; ch++) {
-    opts += `<option value="${ch}">Ch.${ch} — ${escHtml(CHAPTER_THEMES[ch].name)}</option>`;
-  }
-  sel.innerHTML = opts;
-}
-
-async function checkAdminStatus(userKey) {
-  if (!currentUser || currentUser.isGuest) return false;
-  loadSavedAdminSession();
-  const tok = await getValidAdminToken();
-  const ok = Boolean(tok && adminAuth && adminAuth.uid === ADMIN_UID);
-  currentUser.isAdmin = ok;
-  currentUser.adminSource = ok ? 'FIREBASE AUTH' : '';
-  if (!ok) adminGodMode = false;
-  updateAdminUI();
-  return ok;
-}
-
 async function pushLeaderboardEntry() {
   if (!currentUser || currentUser.isGuest) return;
-  if (currentUser.isAdmin && saveData.adminHideLb) return;
   const entry = {
     username: currentUser.username,
     cp: getPlayerCP(),
@@ -2957,6 +2558,8 @@ async function persistSave(immediate = false) {
   if (!currentUser) return;
   const key = currentUser.key;
   const updatedAt = Date.now();
+  saveData = sanitizeSave(saveData);
+  saveData.username = currentUser.username;
   const accObj = { username: currentUser.username, passHash: currentUser.passHash, save: saveData, updatedAt };
 
   if (!currentUser.isGuest) {
@@ -3063,7 +2666,6 @@ function updateHeaderUI() {
   if (cb1) cb1.disabled = saveData.coins < 180;
   if (cb2) cb2.disabled = saveData.coins < 480;
   if (cb3) cb3.disabled = saveData.coins < 1100;
-  if (isAdminActive()) renderAdminPanelStats();
 }
 
 function renderChapterBar() {
@@ -3953,11 +3555,11 @@ function playerJump() {
   const staFactor = p.stamina > 12 ? 1.0 : 0.64;
   const turboMult = p.rocket > 0 ? 1.78 : (p.turbo > 0 ? 1.48 : 1.0);
   const comboMult = 1 + (p.combo - 1) * 0.06;
-  const frostSlow = (race.frostTimer > 0 && p.rocket <= 0 && p.star <= 0 && !(isAdminActive() && adminGodMode)) ? 0.76 : 1.0;
+  const frostSlow = (race.frostTimer > 0 && p.rocket <= 0 && p.star <= 0 && !promoState) ? 0.76 : 1.0;
   p.vx = p.baseSpd * endlessScale * staFactor * turboMult * comboMult * frostSlow;
   p.vz = p.jumpPow * (p.spring > 0 ? 1.42 : 1.0);
   p.scaleX = 0.84; p.scaleY = 1.22;
-  if (p.star <= 0 && !(isAdminActive() && adminGodMode)) p.stamina = Math.max(0, p.stamina - 7.5);
+  if (p.star <= 0 && !promoState) p.stamina = Math.max(0, p.stamina - 7.5);
   ensureDailyReset();
   saveData.questProg.jumps = (saveData.questProg.jumps || 0) + 1;
   saveData.totalJumps = (saveData.totalJumps || 0) + 1;
@@ -4020,10 +3622,7 @@ function usePowerUp(id) {
 function damagePlayer(msg) {
   const p = race.racers[0];
   if (p.invuln > 0) return;
-  if (isAdminActive() && adminGodMode) {
-    addPopup(p.x, p.lane, '👑 KEBAL ADMIN', '#facc15');
-    return;
-  }
+  if (promoState) return;
   if (p.rocket > 0 || p.star > 0) {
     addPopup(p.x, p.lane, '✨ KEBAL!', '#facc15');
     return;
@@ -4077,7 +3676,7 @@ function castBossSkill(boss) {
   } else if (sk === 'angin') {
     triggerBossAlert(`💨 ${boss.name}: ANGIN TOPAN!`);
     race.windTimer = 2.4;
-    if (p.shield <= 0 && p.rocket <= 0 && p.star <= 0 && !(isAdminActive() && adminGodMode)) {
+    if (p.shield <= 0 && p.rocket <= 0 && p.star <= 0 && !promoState) {
       p.vx = Math.max(0, p.vx - 95);
       addPopup(p.x, p.lane, '💨 TERHEMPAS!', '#bae6fd');
     }
@@ -4196,13 +3795,11 @@ function loadPromoScene(idx) {
 }
 
 function startPromoMode(templateKey, recordVideo) {
-  if (!isAdminActive()) return;
   const tpl = PROMO_TEMPLATES[templateKey] || PROMO_TEMPLATES.twist;
-  document.getElementById('adminModal').classList.add('hidden');
+  document.getElementById('promoModal').classList.add('hidden');
 
-  const prevGod = adminGodMode;
+  const prevGod = false;
   const prevBgmChoice = bgmChoice;
-  adminGodMode = true;
 
   const totalDur = tpl.scenes.reduce((a, s) => a + s.dur, 0);
   promoState = {
@@ -4266,7 +3863,6 @@ function stopPromoMode(finishedNaturally = false) {
   if (st.recorder && st.recorder.state !== 'inactive') {
     try { st.recorder.stop(); } catch (e) {}
   }
-  adminGodMode = st.prevGod;
   bgmChoice = st.prevBgmChoice;
   promoState = null;
 
@@ -4279,10 +3875,15 @@ function stopPromoMode(finishedNaturally = false) {
   refreshMenu();
 
   if (finishedNaturally) {
-    document.getElementById('adminModal').classList.remove('hidden');
-    showAdminMsg(wasRec
-      ? '🎬 Video promo selesai direkam & otomatis terunduh (.webm)!'
-      : '▶️ Preview promo selesai! Kamu bisa rekam pakai tombol 🔴 Rekam atau perekam layar HP.');
+    document.getElementById('promoModal').classList.remove('hidden');
+    const pm = document.getElementById('promoModalMsg');
+    if (pm) {
+      pm.textContent = wasRec
+        ? '🎬 Video promo selesai direkam & otomatis terunduh (.webm)!'
+        : '▶️ Preview promo selesai! Kamu bisa rekam pakai tombol 🔴 Rekam atau perekam layar HP.';
+      pm.style.color = '#86efac';
+      pm.classList.remove('hidden');
+    }
   }
 }
 
@@ -4424,7 +4025,7 @@ function updateRace(dt) {
       if (r.rocket > 0) r.rocket = Math.max(0, r.rocket - dt);
       if (r.star > 0) r.star = Math.max(0, r.star - dt);
       if (r.z <= 0) r.stamina = Math.min(r.maxStamina, r.stamina + 16 * dt);
-      if (race.windTimer > 0 && r.z > 0 && r.rocket <= 0 && r.star <= 0 && !(isAdminActive() && adminGodMode)) r.x = Math.max(0, r.x - 45 * dt);
+      if (race.windTimer > 0 && r.z > 0 && r.rocket <= 0 && r.star <= 0 && !promoState) r.x = Math.max(0, r.x - 45 * dt);
     } else {
       const prog = r.x / race.finishPx;
       if (r.isBoss && prog > 0.65 && !r.rage) {
@@ -4540,7 +4141,7 @@ function finishRace() {
   const distM = Math.floor(p.x / race.pxPerMeter);
   let earnedC = race.collectedCoins, earnedX = 0, emoji = '🏆', title = '', sub = '', tip = '', showNext = false, showUp = false;
 
-  const godRun = isAdminActive() && adminGodMode;
+  const godRun = Boolean(promoState);
   const cMul = getCoinMult();
   const xMul = getXpMult();
   if (race.mode === 'endless') {
@@ -5196,14 +4797,11 @@ function switchAuthTab(tab) {
 }
 
 function enterGame(accountObj, syncText, isGuest = false) {
-  adminGodMode = false;
   currentUser = {
     key: accountObj.username.toLowerCase(),
     username: accountObj.username,
     passHash: accountObj.passHash || 'guest',
     isGuest,
-    isAdmin: false,
-    adminSource: ''
   };
   saveData = sanitizeSave(accountObj.save);
   saveData.username = currentUser.username;
@@ -5217,7 +4815,6 @@ function enterGame(accountObj, syncText, isGuest = false) {
   stopBgShowcase();
   setSyncLabel(syncText);
   setBgmMode('menu');
-  updateAdminUI();
   refreshMenu();
   fetchServerEvents();
   fetchPendingGifts();
@@ -5267,7 +4864,6 @@ async function handleRegister() {
   localAccs[key] = { username, passHash, save: freshSave, updatedAt: Date.now() };
   saveLocalAccounts(localAccs);
   enterGame(localAccs[key], syncText, false);
-  await checkAdminStatus(key);
   pushLeaderboardEntry();
 }
 
@@ -5303,7 +4899,6 @@ async function handleLogin() {
   if (!acc) { showLoginMsg('❌ Akun tidak ditemukan. Silakan Daftar dulu atau cek tab Pindah HP.'); return; }
   if (acc.passHash !== passHash) { showLoginMsg('❌ Password salah!'); return; }
   enterGame(acc, syncText, false);
-  await checkAdminStatus(key);
   pushLeaderboardEntry();
 }
 
@@ -5333,8 +4928,7 @@ async function handleImportAccount() {
     localAccs[key] = { username: parsed.u, passHash: passHash, save: sanitizeSave(parsed.s), updatedAt: Date.now() };
     saveLocalAccounts(localAccs);
     enterGame(localAccs[key], '☁️ Memulihkan...', false);
-    await checkAdminStatus(key);
-    persistSave(true);
+      persistSave(true);
   } catch (e) {
     showLoginMsg('❌ Kode tidak valid: ' + e.message);
   }
@@ -5348,7 +4942,6 @@ async function tryAutoLogin() {
     const accs = getLocalAccounts();
     if (sess && sess.key && accs[sess.key] && accs[sess.key].passHash === sess.passHash) {
       enterGame(accs[sess.key], '💾 Lokal', false);
-      await checkAdminStatus(sess.key);
       // Silent background sync with RTDB
       try {
         const cloudAcc = await rtdbFetchJson(`balap_karung_accounts/${encodeURIComponent(sess.key)}`);
@@ -5363,8 +4956,7 @@ async function tryAutoLogin() {
           }
           setSyncLabel('☁️ RTDB Sync');
         }
-        await checkAdminStatus(sess.key);
-      } catch (e) {}
+        } catch (e) {}
     }
   } catch (e) {}
 }
@@ -5436,7 +5028,6 @@ function bootApp() {
   document.getElementById('btnPlayTimeAttack').addEventListener('click', () => startRace(TIMEATK_LEVEL));
   document.getElementById('btnManualSave').addEventListener('click', async () => {
     await persistSave(true);
-    if (currentUser && !currentUser.isGuest) await checkAdminStatus(currentUser.key);
     await fetchServerEvents();
     await fetchPendingGifts();
     beep(620, 0.09);
@@ -5446,16 +5037,10 @@ function bootApp() {
   document.getElementById('btnLogout').addEventListener('click', () => {
     try { localStorage.removeItem('bk_active_session_v1'); } catch (e) {}
     currentUser = null;
-    adminGodMode = false;
-    pendingGifts = [];
+      pendingGifts = [];
     updateGiftBadges();
     document.getElementById('giftModal').classList.add('hidden');
     document.getElementById('feedbackModal').classList.add('hidden');
-    clearAdminSession();
-    document.getElementById('adminLoginModal').classList.add('hidden');
-    document.getElementById('adminModal').classList.add('hidden');
-    document.getElementById('btnOpenAdmin').classList.add('hidden');
-    document.getElementById('uiAdminCrown').classList.add('hidden');
     document.getElementById('menuScreen').classList.add('hidden');
     setBgmMode('none');
     document.getElementById('loginScreen').classList.remove('hidden');
@@ -5689,10 +5274,9 @@ function bootApp() {
     sfx.win(); persistSave(); refreshMenu();
   });
 
-  window.showUpdateToast = () => document.getElementById('updateToast').classList.remove('hidden');
+  window.addEventListener('bk-sw-update', () => document.getElementById('updateToast').classList.remove('hidden'));
   document.getElementById('btnApplyUpdate').addEventListener('click', () => {
-    if (pendingSwWorker) pendingSwWorker.postMessage({ type: 'SKIP_WAITING' });
-    else location.reload();
+    window.dispatchEvent(new CustomEvent('bk-sw-apply'));
   });
 
   document.getElementById('btnJump').addEventListener('pointerdown', e => { e.preventDefault(); playerJump(); });
@@ -5739,161 +5323,6 @@ function bootApp() {
     }
   });
 
-  // Admin Panel Events (v10.1)
-  populateAdminChapters();
-  const markTestHide = () => {
-    if (!saveData.adminHideLb) {
-      saveData.adminHideLb = true;
-      const chk = document.getElementById('chkAdminHideLb');
-      if (chk) chk.checked = true;
-      return ' (Mode Sembunyi Leaderboard diaktifkan agar skor tes tidak menimpa pemain lain.)';
-    }
-    return '';
-  };
-
-  document.getElementById('btnOpenAdmin').addEventListener('click', () => {
-    if (!isAdminActive()) return;
-    document.getElementById('adminStatusMsg').classList.add('hidden');
-    updateAdminUI();
-    document.getElementById('adminModal').classList.remove('hidden');
-  });
-  document.getElementById('btnOpenAdminLogin').addEventListener('click', () => {
-    document.getElementById('adminLoginStatus').classList.add('hidden');
-    document.getElementById('adminLoginModal').classList.remove('hidden');
-    setTimeout(() => document.getElementById('adminAuthEmail').focus(), 60);
-  });
-  document.getElementById('btnCloseAdminLogin').addEventListener('click', () => {
-    document.getElementById('adminLoginModal').classList.add('hidden');
-  });
-  document.getElementById('btnSubmitAdminLogin').addEventListener('click', handleAdminAuthLogin);
-  document.getElementById('adminAuthPass').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleAdminAuthLogin();
-  });
-  document.getElementById('btnAdminAuthLogout').addEventListener('click', () => {
-    clearAdminSession();
-    document.getElementById('adminModal').classList.add('hidden');
-  });
-
-  document.getElementById('btnCloseAdmin').addEventListener('click', () => {
-    document.getElementById('adminModal').classList.add('hidden');
-  });
-  document.getElementById('chkAdminHideLb').addEventListener('change', (e) => {
-    if (!isAdminActive()) return;
-    saveData.adminHideLb = Boolean(e.target.checked);
-    persistSave(true);
-    showAdminMsg(saveData.adminHideLb
-      ? '🙈 Akun ini tidak akan mengirim pembaruan skor ke Leaderboard Global.'
-      : '👀 Akun ini akan ikut mengirim skor ke Leaderboard Global saat disimpan.');
-  });
-  document.getElementById('chkAdminGodMode').addEventListener('change', (e) => {
-    if (!isAdminActive()) return;
-    adminGodMode = Boolean(e.target.checked);
-    showAdminMsg(adminGodMode
-      ? '⚡ Mode Kebal & Stamina Tak Habis AKTIF selama sesi ini.'
-      : 'Mode Kebal Admin dimatikan.');
-  });
-  document.getElementById('btnAdminUseTitle').addEventListener('click', () => {
-    if (!isAdminActive()) return;
-    saveData.selectedTitle = '👑 Admin / Developer';
-    sfx.chest(); persistSave(true); refreshMenu();
-    showAdminMsg('✅ Gelar diganti menjadi “👑 Admin / Developer”.');
-  });
-  document.getElementById('btnAdminRefreshStatus').addEventListener('click', async () => {
-    if (!currentUser || currentUser.isGuest) return;
-    showAdminMsg('⏳ Mengecek status di Firebase RTDB...');
-    const ok = await checkAdminStatus(currentUser.key);
-    showAdminMsg(ok ? `✅ Status Admin aktif (${currentUser.adminSource || 'Terverifikasi'}).` : '❌ Akun ini tidak terdaftar sebagai admin.', !ok);
-    if (!ok) document.getElementById('adminModal').classList.add('hidden');
-  });
-
-  document.getElementById('adminModal').addEventListener('click', (e) => {
-    if (!isAdminActive()) return;
-    const coinBtn = e.target.closest('[data-admin-coins]');
-    if (coinBtn) {
-      const add = Number(coinBtn.dataset.adminCoins) || 0;
-      saveData.coins += add;
-      const note = markTestHide();
-      sfx.coin(); persistSave(true); refreshMenu();
-      showAdminMsg(`✅ +${add.toLocaleString('id-ID')} koin ditambahkan!${note}`);
-      return;
-    }
-    const lvBtn = e.target.closest('[data-admin-lv]');
-    if (lvBtn) {
-      const add = Number(lvBtn.dataset.adminLv) || 1;
-      saveData.playerLevel += add;
-      const note = markTestHide();
-      sfx.perfect(); persistSave(true); refreshMenu();
-      showAdminMsg(`✅ Level akun naik +${add} (Lv.${saveData.playerLevel}).${note}`);
-      return;
-    }
-    const jumpBtn = e.target.closest('[data-admin-jump]');
-    if (jumpBtn) {
-      const ch = Number(document.getElementById('adminChSelect').value) || 1;
-      const num = Number(jumpBtn.dataset.adminJump) || 1;
-      const lv = LEVELS.find(l => l.ch === ch && l.num === num);
-      if (lv) {
-        activeChapter = ch;
-        document.getElementById('adminModal').classList.add('hidden');
-        startRace(lv);
-      }
-    }
-  });
-
-  document.getElementById('btnAdminUnlockLevels').addEventListener('click', () => {
-    if (!isAdminActive()) return;
-    saveData.tutorialDone = true;
-    saveData.unlockedLevel = LEVELS.length;
-    const note = markTestHide();
-    sfx.chest(); persistSave(true); refreshMenu();
-    showAdminMsg(`✅ Semua ${LEVELS.length} Level (15 Chapter) + Tutorial terbuka!${note}`);
-  });
-  document.getElementById('btnAdminUnlockChars').addEventListener('click', () => {
-    if (!isAdminActive()) return;
-    saveData.ownedChars = CHARACTERS.map(c => c.id);
-    CHARACTERS.forEach(c => { if (!saveData.upgrades[c.id]) saveData.upgrades[c.id] = { spd: 1, jmp: 1, sta: 1 }; });
-    const note = markTestHide();
-    sfx.chest(); persistSave(true); refreshMenu();
-    showAdminMsg(`✅ Semua ${CHARACTERS.length} karakter terbuka!${note}`);
-  });
-  document.getElementById('btnAdminUnlockSkins').addEventListener('click', () => {
-    if (!isAdminActive()) return;
-    saveData.ownedSkins = SACK_SKINS.map(s => s.id);
-    const note = markTestHide();
-    sfx.chest(); persistSave(true); refreshMenu();
-    showAdminMsg(`✅ Semua ${SACK_SKINS.length} skin karung terbuka!${note}`);
-  });
-  document.getElementById('btnAdminAddPowerups').addEventListener('click', () => {
-    if (!isAdminActive()) return;
-    POWERUPS.forEach(p => { saveData.inventory[p.id] = (saveData.inventory[p.id] || 0) + 10; });
-    const note = markTestHide();
-    sfx.powerup(); persistSave(true); refreshMenu();
-    showAdminMsg(`✅ +10 untuk semua ${POWERUPS.length} Power-Up!${note}`);
-  });
-  document.getElementById('btnAdminUnlockAchs').addEventListener('click', () => {
-    if (!isAdminActive()) return;
-    ACHIEVEMENTS.forEach(a => { saveData.achClaimed[a.id] = true; });
-    const note = markTestHide();
-    sfx.win(); persistSave(true); refreshMenu();
-    showAdminMsg(`✅ Semua ${ACHIEVEMENTS.length} pencapaian & gelar terbuka!${note}`);
-  });
-  document.getElementById('btnAdminResetCoins').addEventListener('click', () => {
-    if (!isAdminActive()) return;
-    saveData.coins = 200;
-    persistSave(true); refreshMenu();
-    showAdminMsg('🔄 Saldo koin direset ke 200.');
-  });
-  document.getElementById('btnAdminResetAll').addEventListener('click', () => {
-    if (!isAdminActive()) return;
-    if (!confirm('Reset seluruh progres akun admin ini kembali ke awal (Level 1, 200 koin)?')) return;
-    const keepName = currentUser.username;
-    saveData = defaultSave();
-    saveData.username = keepName;
-    saveData.adminHideLb = true;
-    adminGodMode = false;
-    persistSave(true); refreshMenu(); updateAdminUI();
-    showAdminMsg('⚠️ Progres akun ini sudah direset ke awal.');
-  });
-
   // Quick Play & Upgrade inside Menu Hero Strip
   document.getElementById('btnQuickPlayLatest').addEventListener('click', () => {
     if (!saveData.tutorialDone) { startRace(TUTORIAL_LEVEL); return; }
@@ -5926,15 +5355,29 @@ function bootApp() {
     document.getElementById('fbCharCount').textContent = `(${e.target.value.length}/300)`;
   });
   document.getElementById('btnSendFeedback').addEventListener('click', submitPlayerFeedback);
-  document.getElementById('btnAdminLoadFeedback').addEventListener('click', adminLoadFeedback);
 
-  // Promo Studio listeners (Admin v10.9)
-  document.getElementById('btnAdminStartPromoRec').addEventListener('click', () => {
-    const k = document.getElementById('adminPromoTemplate').value || 'twist';
+  // Secret 5-tap on 🇮🇩 logo to open Studio Video Promo (v11.2)
+  let secretTapCount = 0;
+  let secretTapTimer = null;
+  document.getElementById('brandBadgeSecret').addEventListener('click', () => {
+    secretTapCount++;
+    if (secretTapTimer) clearTimeout(secretTapTimer);
+    secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
+    if (secretTapCount >= 5) {
+      secretTapCount = 0;
+      document.getElementById('promoModalMsg').classList.add('hidden');
+      document.getElementById('promoModal').classList.remove('hidden');
+    }
+  });
+  document.getElementById('btnClosePromoModal').addEventListener('click', () => {
+    document.getElementById('promoModal').classList.add('hidden');
+  });
+  document.getElementById('btnStartPromoRec').addEventListener('click', () => {
+    const k = document.getElementById('promoTemplateSelect').value || 'twist';
     startPromoMode(k, true);
   });
-  document.getElementById('btnAdminStartPromoPreview').addEventListener('click', () => {
-    const k = document.getElementById('adminPromoTemplate').value || 'twist';
+  document.getElementById('btnStartPromoPreview').addEventListener('click', () => {
+    const k = document.getElementById('promoTemplateSelect').value || 'twist';
     startPromoMode(k, false);
   });
   document.getElementById('btnStopPromo').addEventListener('click', () => stopPromoMode(false));
@@ -5969,58 +5412,6 @@ function bootApp() {
     }
   });
 
-  // New Admin Panel Listeners: 2x XP / 2x Coins & Give Money
-  const setEventToggle = async (which, enable) => {
-    if (!isAdminActive()) return;
-    const dur = Number(document.getElementById('adminEventDuration').value) || 3600000;
-    const next = { ...serverEvents };
-    if (which === 'xp' || which === 'both') next.xp2xUntil = enable ? Date.now() + dur : 0;
-    if (which === 'coin' || which === 'both') next.coin2xUntil = enable ? Date.now() + dur : 0;
-    showAdminMsg('⏳ Menyimpan event server ke Firebase RTDB...');
-    const ok = await saveServerEvents(next);
-    if (ok) {
-      sfx.chest();
-      refreshMenu();
-      const label = which === 'both' ? '2x XP + 2x Koin' : (which === 'xp' ? '2x XP' : '2x Koin');
-      showAdminMsg(enable ? `🔥 Event ${label} AKTIF untuk semua pemain (${formatRemaining(Date.now() + dur)})!` : `⏹️ Event ${label} dimatikan.`);
-    } else {
-      showAdminMsg('❌ Gagal simpan ke RTDB (cek koneksi atau Rules node balap_karung_events).', true);
-    }
-  };
-  document.getElementById('btnAdminXp2xOn').addEventListener('click', () => setEventToggle('xp', true));
-  document.getElementById('btnAdminXp2xOff').addEventListener('click', () => setEventToggle('xp', false));
-  document.getElementById('btnAdminCoin2xOn').addEventListener('click', () => setEventToggle('coin', true));
-  document.getElementById('btnAdminCoin2xOff').addEventListener('click', () => setEventToggle('coin', false));
-  document.getElementById('btnAdminBoth2xOn').addEventListener('click', () => setEventToggle('both', true));
-  document.getElementById('btnAdminBoth2xOff').addEventListener('click', () => setEventToggle('both', false));
-  document.getElementById('btnAdminRefreshEvents').addEventListener('click', async () => {
-    await fetchServerEvents();
-    showAdminMsg('🔄 Status event server diperbarui.');
-  });
-
-  document.getElementById('adminGiftScope').addEventListener('change', (e) => {
-    document.getElementById('adminGiftTargetWrap').classList.toggle('hidden', e.target.value === 'all');
-  });
-  document.getElementById('adminGiftPlayerSelect').addEventListener('change', (e) => {
-    if (e.target.value) document.getElementById('adminGiftUser').value = e.target.value;
-  });
-  document.getElementById('btnAdminLoadPlayers').addEventListener('click', adminLoadPlayers);
-  document.getElementById('btnAdminSendGift').addEventListener('click', adminSendCoinGift);
-  document.getElementById('adminModal').addEventListener('click', (e) => {
-    const preset = e.target.closest('[data-gift-preset]');
-    if (preset) {
-      document.getElementById('adminGiftAmount').value = preset.dataset.giftPreset;
-    }
-  });
-
-  // Populate player dropdown automatically when Admin Modal opens
-  document.getElementById('btnOpenAdmin').addEventListener('click', () => {
-    if (isAdminActive()) {
-      populateAdminPlayerDropdown(lastLbCache);
-      fetchServerEvents();
-    }
-  });
-
   // Live 1s countdown tick for event banner + 35s background sync in menu
   if (!eventTickTimer) eventTickTimer = setInterval(updateEventUI, 1000);
   if (!bgPollTimer) bgPollTimer = setInterval(() => {
@@ -6036,6 +5427,7 @@ function bootApp() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp);
 else bootApp();
+})();
 </script>
 </body>
 </html>
