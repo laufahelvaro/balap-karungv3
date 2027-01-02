@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Balap Karung 17-an v11.2: Ultimate Legends</title>
+<title>Balap Karung 17-an v11.3: Ultimate Legends</title>
 <script>
 (() => {
   'use strict';
@@ -869,7 +869,7 @@
       <div class="brand-badge" id="brandBadgeSecret" style="cursor:pointer;" title="Balap Karung 17-an">🇮🇩</div>
       <div>
         <h1>BALAP KARUNG 17-AN</h1>
-        <small>v11.2 • ULTIMATE LEGENDS</small>
+        <small>v11.3 • ULTIMATE LEGENDS</small>
       </div>
     </div>
 
@@ -1053,6 +1053,7 @@
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
           <span style="font-size:11px; color:var(--muted);" id="lbStatusTxt">Siap memuat...</span>
+          <button class="btn btn-green" id="btnShareLb">📤 Tantang Teman</button>
           <button class="btn btn-cyan" id="btnRefreshLb">🔄 Refresh</button>
         </div>
       </div>
@@ -1107,6 +1108,18 @@
         <button class="btn btn-green" id="btnClaimDaily">🎁 Klaim +150 Koin</button>
       </div>
 
+      <div class="mode-card" style="background:linear-gradient(125deg,rgba(124,58,237,0.28),rgba(15,23,42,0.92)); border-color:#a855f7; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+        <div style="flex:1; min-width:190px;">
+          <div class="mode-title" style="color:#d8b4fe;">🎟️ KODE REDEEM EVENT</div>
+          <div class="mode-sub">Punya kode dari Saluran WA / Event? Masukkan di sini (1x per akun)!</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="redeemInput" class="input" style="width:170px; margin-top:0; padding:8px 10px; font-size:12px; text-transform:uppercase;" maxlength="24" placeholder="Contoh: TAHUNBARU2027">
+          <button class="btn btn-purple" id="btnRedeemCode">🎁 Tukar</button>
+        </div>
+        <div id="redeemMsg" class="status-msg hidden" style="width:100%; margin-top:4px;"></div>
+      </div>
+
       <h3 style="font-size:13px; color:var(--gold); margin:10px 0 8px;">📋 Misi Harian</h3>
       <div class="grid" id="questGrid"></div>
 
@@ -1132,8 +1145,10 @@
       <button class="btn btn-primary" id="btnRetry">🔄 Main Lagi</button>
       <button class="btn btn-gold hidden" id="btnNextLevel">⏭️ Level Berikutnya</button>
       <button class="btn btn-purple hidden" id="btnGoUpgrade">⚡ Upgrade</button>
+      <button class="btn btn-cyan" id="btnShareResult">📤 Tantang Teman</button>
       <button class="btn btn-green" id="btnBackMenu">🗺️ Menu Utama</button>
     </div>
+    <div id="resShareMsg" class="status-msg hidden" style="margin-top:8px;"></div>
   </div>
 </div>
 
@@ -1149,7 +1164,7 @@
   <div class="login-layout">
     <!-- Left Hero Showcase -->
     <div class="hero-showcase">
-      <div class="hero-ribbon">🇮🇩 EDISI v11.2 • ULTIMATE LEGENDS</div>
+      <div class="hero-ribbon">🇮🇩 EDISI v11.3 • ULTIMATE LEGENDS</div>
       <div class="hero-title">BALAP KARUNG<br>17-AN</div>
       <p class="hero-sub">
         Lomba karung paling seru & penuh warna! Lompat setinggi mungkin, kalahkan Bos Hantu & Superhero, koleksi 20 karakter wajah unik, dan puncaki Leaderboard Global.
@@ -1363,7 +1378,7 @@
 <div id="portraitWarning" class="overlay">
   <div style="font-size:52px;">📱🔄</div>
   <h2>Putar Layar ke Landscape</h2>
-  <p style="max-width:300px;">Balap Karung 17-an v11.2 paling seru dimainkan dalam posisi mendatar (landscape).</p>
+  <p style="max-width:300px;">Balap Karung 17-an v11.3 paling seru dimainkan dalam posisi mendatar (landscape).</p>
   <button class="btn btn-gold" id="ignorePortraitBtn">Tetap Main di Portrait</button>
 </div>
 
@@ -1611,7 +1626,8 @@ function defaultSave() {
     questProg: { jumps: 0, wins: 0, coins: 0 },
     questClaimed: { jumps: false, wins: false, coins: false },
     adminHideLb: false,
-    claimedGifts: {}
+    claimedGifts: {},
+    redeemedCodes: {}
   };
 }
 
@@ -2296,7 +2312,8 @@ function sanitizeSave(raw) {
     questProg: { ...d.questProg, ...(raw.questProg || {}) },
     questClaimed: { ...d.questClaimed, ...(raw.questClaimed || {}) },
     adminHideLb: Boolean(raw.adminHideLb),
-    claimedGifts: raw.claimedGifts && typeof raw.claimedGifts === 'object' ? raw.claimedGifts : {}
+    claimedGifts: raw.claimedGifts && typeof raw.claimedGifts === 'object' ? raw.claimedGifts : {},
+    redeemedCodes: raw.redeemedCodes && typeof raw.redeemedCodes === 'object' ? raw.redeemedCodes : {}
   };
 }
 
@@ -2509,7 +2526,7 @@ async function submitPlayerFeedback() {
     username: (currentUser && currentUser.username) ? currentUser.username : 'Tamu17an',
     category: cat,
     message: msg.slice(0, 300),
-    version: 'v11.2',
+    version: 'v11.3',
     createdAt: now
   };
   try {
@@ -2530,8 +2547,17 @@ async function submitPlayerFeedback() {
   }
 }
 
+function formatShortSyncErr(e) {
+  const m = String((e && e.message) || e || '').trim();
+  if (!m) return 'Error';
+  if (e && e.name === 'AbortError' || /abort/i.test(m)) return 'Timeout';
+  if (/HTTP\s*\d+/.test(m)) return m.match(/HTTP\s*\d+/)[0];
+  if (/failed to fetch|network/i.test(m)) return 'Offline';
+  return m.slice(0, 18);
+}
+
 async function pushLeaderboardEntry() {
-  if (!currentUser || currentUser.isGuest) return;
+  if (!currentUser || currentUser.isGuest) return { ok: false, skipped: true, err: 'Guest' };
   const entry = {
     username: currentUser.username,
     cp: getPlayerCP(),
@@ -2550,7 +2576,10 @@ async function pushLeaderboardEntry() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(entry)
     });
-  } catch (e) {}
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, err: formatShortSyncErr(e) };
+  }
 }
 
 let saveTimer = null;
@@ -2580,11 +2609,15 @@ async function persistSave(immediate = false) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(accObj)
       });
-      await pushLeaderboardEntry();
-      setSyncLabel('☁️ RTDB Sync');
+      const lbRes = await pushLeaderboardEntry();
       setCloudStatusUI(true, 'RTDB Online');
+      if (lbRes && lbRes.ok) {
+        setSyncLabel('☁️ RTDB Sync');
+      } else {
+        setSyncLabel(`⚠️ LB Gagal (${(lbRes && lbRes.err) || 'Err'})`);
+      }
     } catch (e) {
-      setSyncLabel('💾 Lokal');
+      setSyncLabel(`💾 Lokal (${formatShortSyncErr(e)})`);
     }
   };
 
@@ -2890,7 +2923,12 @@ function openChest(tier) {
 async function fetchLeaderboard() {
   const st = document.getElementById('lbStatusTxt');
   const listEl = document.getElementById('lbList');
-  st.textContent = '⏳ Memuat dari RTDB...';
+  st.textContent = '⏳ Sinkron & memuat dari RTDB...';
+  let lbSyncNote = '';
+  if (currentUser && !currentUser.isGuest) {
+    const pr = await pushLeaderboardEntry();
+    if (!pr.ok) lbSyncNote = ` • ⚠️ Skor kamu gagal sync (${pr.err})`;
+  }
   try {
     const data = await rtdbFetchJson('balap_karung_leaderboard');
     const arr = [];
@@ -2901,7 +2939,7 @@ async function fetchLeaderboard() {
     }
     lastLbCache = arr;
     setCloudStatusUI(true, 'RTDB Online');
-    st.textContent = `☁️ ${arr.length} pemain terdaftar`;
+    st.textContent = `☁️ ${arr.length} pemain terdaftar${lbSyncNote}`;
     renderLeaderboard();
   } catch (e) {
     st.textContent = '💾 Gagal konek RTDB — tampilkan skor lokal';
@@ -4206,6 +4244,8 @@ function finishRace() {
   document.getElementById('resTip').textContent = tip;
   document.getElementById('btnNextLevel').classList.toggle('hidden', !showNext);
   document.getElementById('btnGoUpgrade').classList.toggle('hidden', !showUp);
+  const sm = document.getElementById('resShareMsg');
+  if (sm) sm.classList.add('hidden');
   document.getElementById('resultModal').classList.remove('hidden');
 }
 
@@ -4961,6 +5001,133 @@ async function tryAutoLogin() {
   } catch (e) {}
 }
 
+// ==================== KODE REDEEM & SHARE TANTANGAN (v11.3) ====================
+const REDEEM_CODES = {
+  TAHUNBARU2027: {
+    coins: 5000,
+    items: { roket: 2, bintang: 2 },
+    expiresAt: new Date('2027-01-31T23:59:59+07:00').getTime(),
+    label: '+5.000 Koin, +2 Roket 17-an & +2 Bintang Sakti'
+  },
+  BALAP17AN: {
+    coins: 2000,
+    items: { esteh: 2, turbo: 2 },
+    expiresAt: 0,
+    label: '+2.000 Koin, +2 Es Teh Manis & +2 Bendera Turbo'
+  }
+};
+
+function getGameShareUrl() {
+  try {
+    const href = String(window.location.href || '');
+    if (href.startsWith('http://') || href.startsWith('https://')) {
+      return href.split('?')[0].split('#')[0];
+    }
+  } catch (e) {}
+  return '';
+}
+
+function copyTextFallback(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function shareChallenge(kind, msgElId) {
+  const url = getGameShareUrl();
+  const cp = getPlayerCP().toLocaleString('id-ID');
+  const uname = currentUser && !currentUser.isGuest ? currentUser.username : 'Aku';
+  const resTitle = (document.getElementById('resTitle') && document.getElementById('resTitle').textContent) || 'MENANG!';
+  const resSub = (document.getElementById('resSubtitle') && document.getElementById('resSubtitle').textContent) || '';
+  let text = '';
+  if (kind === 'result') {
+    text = `🏆 Balap Karung 17-an — ${resTitle}\n${resSub}\n⚡ ${uname}: ${cp} CP | Endless: ${saveData.endlessBest || 0}m | Lv.${saveData.unlockedLevel || 1}\n\nBerani ngalahin skorku? Masukkan kode TAHUNBARU2027 di tab Misi buat dapat +5.000 koin gratis!${url ? '\n🎮 Main sekarang: ' + url : ''}`;
+  } else {
+    text = `🔥 Ada game lomba balap karung lawan Bos Pocong & Boss Cyber X!\n⚡ Skorku sekarang (${uname}): ${cp} CP • Endless ${saveData.endlessBest || 0}m • Lv.${saveData.unlockedLevel || 1}\n\nKlaim kode TAHUNBARU2027 di tab Misi buat bonus +5.000 koin!${url ? '\n🎮 Ayo balapan di sini: ' + url : ''}`;
+  }
+
+  const setFb = (msg) => {
+    const el = msgElId ? document.getElementById(msgElId) : null;
+    if (el) {
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Tantangan Balap Karung 17-an!', text });
+      setFb('✅ Siap dibagikan ke teman!');
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      setFb('✅ Teks tantangan disalin! Tempel ke WA / status.');
+      return;
+    }
+  } catch (e) {}
+
+  if (copyTextFallback(text)) {
+    setFb('✅ Teks tantangan disalin! Tempel ke WA / status.');
+  } else {
+    setFb('⚠️ Gagal menyalin otomatis. Coba screenshot skornya!');
+  }
+}
+
+function handleRedeemCode() {
+  const inp = document.getElementById('redeemInput');
+  const msgEl = document.getElementById('redeemMsg');
+  const show = (txt, isErr = false) => {
+    msgEl.textContent = txt;
+    msgEl.style.color = isErr ? '#fca5a5' : '#86efac';
+    msgEl.classList.remove('hidden');
+  };
+  if (!currentUser || currentUser.isGuest) {
+    return show('⚠️ Daftar / masuk pakai Username & Password dulu supaya bisa klaim Kode Redeem!', true);
+  }
+  const code = String((inp && inp.value) || '').trim().toUpperCase();
+  if (!code) return show('❌ Masukkan kode redeem dulu.', true);
+  const reward = REDEEM_CODES[code];
+  if (!reward) return show('❌ Kode tidak ditemukan atau salah ketik.', true);
+  if (reward.expiresAt && Date.now() > reward.expiresAt) {
+    return show('⏰ Kode ini sudah kedaluwarsa.', true);
+  }
+  if (!saveData.redeemedCodes || typeof saveData.redeemedCodes !== 'object') {
+    saveData.redeemedCodes = {};
+  }
+  if (saveData.redeemedCodes[code]) {
+    return show('ℹ️ Kamu sudah pernah klaim kode ini di akun ini.', true);
+  }
+  saveData.redeemedCodes[code] = Date.now();
+  saveData.coins = Math.min(5000000, (Number(saveData.coins) || 0) + (reward.coins || 0));
+  if (reward.items) {
+    Object.entries(reward.items).forEach(([id, qty]) => {
+      saveData.inventory[id] = Math.min(999, (Number(saveData.inventory[id]) || 0) + qty);
+    });
+  }
+  if (inp) inp.value = '';
+  if (typeof sfx !== 'undefined' && sfx.win) sfx.win();
+  persistSave(true);
+  refreshMenu();
+  show(`🎉 Berhasil klaim ${code}: ${reward.label}!`);
+}
+
 // ==================== BOOT & EVENTS ====================
 function bootApp() {
   resizeCanvas();
@@ -5056,6 +5223,10 @@ function bootApp() {
   document.getElementById('btnOpenChestLegend').addEventListener('click', () => openChest('legend'));
 
   document.getElementById('btnRefreshLb').addEventListener('click', fetchLeaderboard);
+  document.getElementById('btnShareLb').addEventListener('click', () => shareChallenge('lb', 'lbStatusTxt'));
+  document.getElementById('btnShareResult').addEventListener('click', () => shareChallenge('result', 'resShareMsg'));
+  document.getElementById('btnRedeemCode').addEventListener('click', handleRedeemCode);
+  document.getElementById('redeemInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleRedeemCode(); });
   document.querySelectorAll('[data-lb-sort]').forEach(b => b.addEventListener('click', () => {
     lbSortBy = b.dataset.lbSort;
     renderLeaderboard();
@@ -5356,7 +5527,7 @@ function bootApp() {
   });
   document.getElementById('btnSendFeedback').addEventListener('click', submitPlayerFeedback);
 
-  // Secret 5-tap on 🇮🇩 logo to open Studio Video Promo (v11.2)
+  // Secret 5-tap on 🇮🇩 logo to open Studio Video Promo (v11.3)
   let secretTapCount = 0;
   let secretTapTimer = null;
   document.getElementById('brandBadgeSecret').addEventListener('click', () => {

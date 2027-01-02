@@ -1,4 +1,4 @@
-const CACHE_NAME = 'balap-karung-v11-2-flat';
+const CACHE_NAME = 'balap-karung-v11-3-flat';
 const ASSETS = [
   './',
   './index.html',
